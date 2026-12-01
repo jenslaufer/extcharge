@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Processing Agreement — ExtCharge</title>
+  <meta name="robots" content="noindex,follow" />
+  <link rel="canonical" href="https://extcharge.com/dpa.html" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: '#0b0f0e',
+            paper: '#fbfbf9',
+            accent: '#0f8a5f',
+            accentdk: '#0a6647',
+            muted: '#5b635f',
+            line: '#e6e7e2',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { -webkit-font-smoothing: antialiased; }
+    .label { letter-spacing: 0.08em; }
+  </style>
+</head>
+
+<body class="bg-paper text-ink font-sans antialiased">
+
+  <!-- Nav -->
+  <header class="border-b border-line">
+    <div class="mx-auto max-w-5xl px-6 h-16 flex items-center justify-between">
+      <a href="/" class="font-mono font-semibold text-lg tracking-tight">
+        ext<span class="text-accent">charge</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm">
+        <a href="/" class="text-muted hover:text-ink transition-colors">&larr; Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-2xl px-6 py-16">
+    <h1 class="text-3xl font-bold tracking-tight">Data Processing Agreement</h1>
+    <p class="mt-3 text-muted">Annex to the Terms of Service · Art. 28 GDPR · Effective date: 1 December 2026</p>
+    <section class="mt-10 space-y-3 leading-relaxed">
+      <h2 class="font-semibold text-lg">1. Parties and conclusion</h2>
+      <p>This Data Processing Agreement (“DPA”) is an annex to the ExtCharge <a href="/terms.html" class="text-accent hover:text-accentdk">Terms of Service</a> (“Terms”). It is concluded between you, the developer who uses ExtCharge (“Controller”), and Solytics GmbH, Hörsteiner Str. 20a, 63791 Karlstein a. Main, Germany, Amtsgericht Aschaffenburg HRB 16879, managing director Jens Laufer (“Processor”, “we”).</p>
+      <p>You conclude this DPA by accepting the Terms. It fulfils the requirements of Art. 28(3) GDPR. If this DPA and the Terms conflict on data protection, this DPA prevails.</p>
+    </section>
+    <section class="mt-10 space-y-3 leading-relaxed">
+      <h2 class="font-semibold text-lg">2. Subject and duration</h2>
+      <p>The subject is the processing of personal data of the users of your browser extension when we provide the Service under the Terms (hosted plan, checkout, trial and login pages on pay.extcharge.com and the license API).</p>
+      <p>This DPA runs as long as the Terms. Obligations that concern deletion, return and confidentiality survive until they are fulfilled.</p>
+    </section>
+    <section class="mt-10 space-y-3 leading-relaxed">
+      <h2 class="font-semibold text-lg">3. Nature and purpose of the processing</h2>
+      <p>We collect, store, read, use, transmit and delete data in order to:</p>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>identify each install of your extension and answer its license requests;</li>
+        <li>start and track free trials;</li>
+        <li>send your users to Stripe Checkout on your Stripe account and record the resulting purchase or subscription status;</li>
+        <li>let your users confirm their email or log in by email link, so a license follows them to another install.</li>
+      </ul>
+      <p>We do not use the data for our own purposes, for advertising or for profiling.</p>
+    </section>
+    <section class="mt-10 space-y-3 leading-relaxed">
+      <h2 class="font-semibold text-lg">4. Types of data and data subjects</h2>
+      <p><strong>Data subjects:</strong> end users of your extension who use the hosted pages or whose install calls the license API.</p>
+      <p><strong>Types of data:</strong></p>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>random key per install (api_key);</li>
+        <li>email address, if the user requests an email link, confirms it, or enters it at Stripe Checkout;</li>
+        <li>a hash of a browser cookie that ties an email link to the browser that requested it;</li>
+        <li>trial start date;</li>
+        <li>license, purchase and subscription status;</li>
+        <li>Stripe customer, subscription and checkout session ids;</li>
+        <li>timestamps of these events;</li>
+        <li>rate-limit counters keyed by IP address, email address, api_key, developer account or Stripe account: held in memory only, never written to disk, discarded by periodic cleanup or on restart.</li>
+      </ul>
+      <p>We process no card or bank data; Stripe handles it. No special categories of data (Art. 9 GDPR) are processed.</p>
+    </section>
+    <section class="mt-10 space-y-3 leading-relaxed">
+      <h2 class="font-semibold text-lg">5. Your instructions</h2>
+      <p>We process the data only on your documented instructions, including on transfers to third countries, unless EU or German law requires otherwise; in that case we tell you before processing unless that law forbids it.</p>
+      <p>The Terms, this DPA and your settings in the dashboard are your instructions. You may give further instructions by email to jens.laufer@solytics.de. If we think an instruction violates data protection law, we tell you without delay and may suspend it until you confirm or change it.</p>
+      <p>As Controller you are responsible for the lawfulness of the processing, including a legal basis, your privacy notice to your users and answering their requests.</p>
+    </section>
+    <section class="mt-10 space-y-3 leading-relaxed">
+      <h2 class="font-semibold text-lg">6. Confidentiality</h2>
+      <p>Only persons who need access to perform the Service may access the data. Currently this is the managing director alone. Every such person is bound to confidentiality or under a statutory duty of confidentiality.</p>
+    </section>
+    <section class="mt-10 space-y-3 leading-relaxed">
+      <h2 class="font-semibold text-lg">7. Technical and organisational measures (Art. 32 GDPR)</h2>
+      <p>We maintain at least these measures:</p>
+      <ul class="list-disc pl-5 space-y-1">
+        <li><strong>Encryption in transit:</strong> all pages and API calls use HTTPS/TLS only.</li>
+        <li><strong>Access control:</strong> server access only for the managing director via SSH keys; no password login.</li>
+        <li><strong>Secrets:</strong> keys and credentials are readable only by the operator.</li>
+        <li><strong>Data minimisation:</strong> we store only the data listed in section 4. No card data, no analytics, no tracking.</li>
+        <li><strong>No access logs:</strong> neither the application nor the reverse proxy writes access logs for pay.extcharge.com. Rate-limit counters stay in memory only and are never written to disk.</li>
+        <li><strong>Session security:</strong> dashboard sessions use signed, HTTP-only cookies.</li>
+        <li><strong>Availability:</strong> an automatic daily backup of the database, plus a backup before every software update; backups are kept on the server and deleted after 30 days.</li>
+      </ul>
+      <p>We may adapt these measures to technical progress as long as the level of protection does not drop.</p>
+    </section>
+    <section class="mt-10 space-y-3 leading-relaxed">
+      <h2 class="font-semibold text-lg">8. Sub-processors</h2>
+      <p>You authorise us to use the following sub-processors:</p>
+      <ul class="list-disc pl-5 space-y-1">
+        <li><strong>DigitalOcean, LLC</strong>, USA — hosting of the server (droplet), data centre in Frankfurt, Germany (region fra1).</li>
+        <li><strong>Amazon Web Services, Inc.</strong> (Amazon SES), USA, region us-east-1 — sending confirmation and login emails from noreply@extcharge.com.</li>
+      </ul>
+      <p>Login and registration run on <strong>Launch Kit</strong> at auth.solytics.de. We operate it ourselves on the same server; it is not a sub-processor.</p>
+      <p><strong>Stripe is not our sub-processor.</strong> Payments run on your own Stripe account under your own agreement with Stripe. Stripe acts as your provider or as an independent controller; data we send to Stripe on your behalf (for example creating a checkout session) goes to your own account.</p>
+      <p>We bind each sub-processor by contract to data protection obligations equivalent to this DPA. We tell you by email at least <strong>30 days</strong> before we add or replace a sub-processor. You may object on reasonable data protection grounds within that period. If we cannot address the objection, either party may terminate the Terms with effect from the change.</p>
+    </section>
+    <section class="mt-10 space-y-3 leading-relaxed">
+      <h2 class="font-semibold text-lg">9. International transfers</h2>
+      <p>The sub-processors in section 8 are based in the USA. Transfers rely on the EU Standard Contractual Clauses (Commission Implementing Decision (EU) 2021/914) included in each provider’s data processing terms, and on the EU-US Data Privacy Framework where the provider is certified. Both DigitalOcean, LLC and Amazon Web Services, Inc. state their certification under the EU-US Data Privacy Framework.</p>
+    </section>
+    <section class="mt-10 space-y-3 leading-relaxed">
+      <h2 class="font-semibold text-lg">10. Assistance and data subject rights</h2>
+      <p>We help you, as far as we can by technical and organisational means, to answer requests from data subjects (Art. 12–23 GDPR) and to meet your duties under Art. 32–36 GDPR. If a data subject contacts us directly, we forward the request to you without delay and do not answer it ourselves unless you instruct us.</p>
+      <p>Assistance is free of charge as far as it takes little effort. For assistance that takes considerable effort and is not caused by a breach on our part, we may charge a reasonable fee based on time spent; we will tell you the expected cost before we start.</p>
+    </section>
+    <section class="mt-10 space-y-3 leading-relaxed">
+      <h2 class="font-semibold text-lg">11. Personal data breaches</h2>
+      <p>We notify you <strong>without undue delay</strong> after we become aware of a personal data breach affecting your data, and aim to do so within <strong>48 hours</strong>. The notice describes, as far as known, the nature of the breach, the categories and approximate number of data subjects and records, likely consequences and measures taken. We provide further information as it becomes available.</p>
+    </section>
+    <section class="mt-10 space-y-3 leading-relaxed">
+      <h2 class="font-semibold text-lg">12. Deletion and return after termination</h2>
+      <p>When the Terms end, the license status of your existing customers stays available for a transition period of <strong>30 days</strong> (Terms section 10). After that we delete the data, unless EU or German law requires us to keep it.</p>
+      <p>Before the end of the transition period you may ask us to export your customers’ data. We send the export as a CSV or JSON file within 14 days of your request. Copies in backups are deleted when the backup is rotated out. Backups are kept for at most 30 days.</p>
+    </section>
+    <section class="mt-10 space-y-3 leading-relaxed">
+      <h2 class="font-semibold text-lg">13. Proof and audits</h2>
+      <p>We make available to you the information necessary to demonstrate compliance with Art. 28 GDPR, first by written documentation and answers to your questions.</p>
+      <p>If that is not sufficient, you may carry out an audit, or have it carried out by an auditor bound to confidentiality, after at least <strong>30 days’</strong> written notice, during normal business hours and without undue disruption of our operations. You bear the costs of the audit, including our reasonable internal effort.</p>
+    </section>
+    <section class="mt-10 space-y-3 leading-relaxed">
+      <h2 class="font-semibold text-lg">14. Liability and final provisions</h2>
+      <p>Liability follows Art. 82 GDPR in the relationship to data subjects; between the parties the liability provisions of the Terms (section 9) apply.</p>
+      <p>Changes to this DPA follow the procedure for changes to the Terms (section 11). German law applies; place of jurisdiction is Aschaffenburg, Germany, as far as legally permitted. If a provision is invalid, the rest remains in force.</p>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-line">
+    <div class="mx-auto max-w-5xl px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-muted">
+      <span class="font-mono">ext<span class="text-accent">charge</span></span>
+      <nav class="flex items-center gap-5">
+        <a href="/impressum.html" class="hover:text-ink transition-colors">Impressum</a>
+        <a href="/datenschutz.html" class="hover:text-ink transition-colors">Datenschutz</a>
+        <a href="/terms.html" class="hover:text-ink transition-colors">Terms</a>
+      </nav>
+      <span>Made and operated in Germany.</span>
+    </div>
+  </footer>
+</body>
+</html>
