@@ -53,6 +53,26 @@
     .toc a { display: block; padding: 4px 0 4px 12px; border-left: 1px solid #e6e7e2; color: #5b635f; transition: color 150ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms cubic-bezier(0.2, 0, 0, 1); }
     .toc a:hover { color: #0b0f0e; border-left-color: #0b0f0e; }
   </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Integration guide: add payments to your Chrome extension",
+  "description": "How to add ExtCharge to a Chrome MV3 extension: manifest.json, background script, checking paid users, payment and trial pages, subscriptions, testing and going live.",
+  "url": "https://extcharge.com/docs.html",
+  "datePublished": "2026-12-01",
+  "author": {
+    "@type": "Organization",
+    "name": "ExtCharge",
+    "url": "https://extcharge.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ExtCharge",
+    "url": "https://extcharge.com/"
+  }
+}
+  </script>
 </head>
 
 <body class="bg-paper text-ink font-sans antialiased">
@@ -65,6 +85,7 @@
       </a>
       <nav class="flex items-center gap-5">
         <a href="/docs.html" aria-current="page" class="text-sm font-medium text-ink">Docs</a>
+        <a href="/guides/" class="text-sm font-medium text-muted hover:text-ink transition-colors">Guides</a>
         <a href="/blog/" class="text-sm font-medium text-muted hover:text-ink transition-colors">Blog</a>
         <a href="https://pay.extcharge.com/dashboard" class="text-sm font-medium text-muted hover:text-ink transition-colors">Sign in</a>
         <a href="https://pay.extcharge.com/dashboard"
@@ -201,6 +222,7 @@ extpay.onTrialStarted.addListener(user =&gt; {
   <span class="c">// The user confirmed their email for a free trial.</span>
   console.log("Trial started at", user.trialStartedAt);
 });</code></pre>
+        <p class="mt-4"><strong>Firefox:</strong> Firefox runs the background as an event page, where <code>importScripts</code> does not exist. In the Firefox build, list the files in <code>manifest.json</code> instead, <code>"background": { "scripts": ["ExtPay.js", "background.js"] }</code>, and drop the <code>importScripts</code> line.</p>
         <p class="mt-4">Register both listeners in the background script. The payment flow behind <code>onPaid</code>:</p>
         <ol class="mt-4 list-decimal pl-5 space-y-2">
           <li>The user clicks your upgrade button; <code>openPaymentPage()</code> opens the hosted page with your plans; the user pays in Stripe Checkout on your Stripe account.</li>

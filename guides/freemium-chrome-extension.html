@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freemium in a Chrome extension: gate paid features cleanly — ExtCharge</title>
+  <meta name="description" content="One shared access check, UI gating versus real enforcement, what free users see, where the upgrade button goes, trials, and why a client-side check is not proof of payment." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://extcharge.com/guides/freemium-chrome-extension.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ExtCharge" />
+  <meta property="og:title" content="Freemium in a Chrome extension: gate paid features cleanly" />
+  <meta property="og:description" content="One shared access check, UI gating versus real enforcement, what free users see, where the upgrade button goes, trials, and why a client-side check is not proof of payment." />
+  <meta property="og:url" content="https://extcharge.com/guides/freemium-chrome-extension.html" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Freemium in a Chrome extension: gate paid features cleanly",
+    "description": "One shared access check, UI gating versus real enforcement, what free users see, where the upgrade button goes, trials, and why a client-side check is not proof of payment.",
+    "datePublished": "2026-12-01",
+    "dateModified": "2026-12-01",
+    "inLanguage": "en",
+    "url": "https://extcharge.com/guides/freemium-chrome-extension.html",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://extcharge.com/guides/freemium-chrome-extension.html"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "ExtCharge"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "ExtCharge"
+    }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: '#0b0f0e',
+            paper: '#fbfbf9',
+            accent: '#0f8a5f',
+            accentdk: '#0a6647',
+            muted: '#5b635f',
+            line: '#e6e7e2',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { -webkit-font-smoothing: antialiased; }
+    .label { letter-spacing: 0.08em; }
+  </style>
+</head>
+
+<body class="bg-paper text-ink font-sans antialiased">
+
+  <!-- Nav -->
+  <header class="border-b border-line">
+    <div class="mx-auto max-w-5xl px-6 h-16 flex items-center justify-between">
+      <a href="/" class="font-mono font-semibold text-lg tracking-tight">
+        ext<span class="text-accent">charge</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm">
+        <a href="/docs.html" class="text-muted hover:text-ink transition-colors">Docs</a>
+        <a href="/guides/" class="text-muted hover:text-ink transition-colors">Guides</a>
+        <a href="/blog/" class="text-muted hover:text-ink transition-colors">Blog</a>
+        <a href="https://pay.extcharge.com/dashboard" class="text-muted hover:text-ink transition-colors">Sign in</a>
+        <a href="https://pay.extcharge.com/dashboard" class="bg-accent hover:bg-accentdk text-paper rounded-md px-3 py-1.5 transition-colors">Get started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-2xl px-6 py-16">
+    <p class="label font-mono text-xs uppercase text-muted">Guide</p>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight">Freemium in a Chrome extension: gate paid features cleanly</h1>
+    <p class="mt-3 text-muted">1 December 2026</p>
+
+    <article class="mt-10 text-[1.0625rem]">
+      <p class="mt-0 leading-relaxed">To gate paid features in a Chrome extension, write one access check function that every part of the extension calls, and let the UI and the feature code both ask it. That check decides what users see; it does not prove anyone paid, so anything that costs you money per use must also be checked on a server.</p>
+      <p class="mt-5 leading-relaxed">This guide covers the shared check, the difference between hiding a feature and enforcing it, the free experience, the upgrade button, trials, and where client-side checks stop.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Where should the access check live?</h2>
+      <p class="mt-5 leading-relaxed">In one file. The popup, the options page, content scripts and the service worker all need the same answer to "may this user do X". If each one checks a flag its own way, they drift: the popup shows a feature as unlocked while the background refuses it, or the reverse.</p>
+      <p class="mt-5 leading-relaxed">Put the decision in a single function that returns plain booleans per feature. The rest of the code asks for <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">access.canExport</code>, never for <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">plan === "pro"</code>. When you change what the free tier includes, you change one file.</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">// access.js — shared by popup, options page and service worker
+const FREE_EXPORTS_PER_DAY = 3;
+
+async function getAccess() {
+  const { license, usage } = await chrome.storage.local.get(["license", "usage"]);
+  const paid = Boolean(license &amp;&amp; license.paid);
+  const today = new Date().toISOString().slice(0, 10);
+  const used = usage &amp;&amp; usage.day === today ? usage.count : 0;
+  return {
+    paid,
+    canExport: paid || used &lt; FREE_EXPORTS_PER_DAY,
+    exportsLeft: paid ? null : Math.max(0, FREE_EXPORTS_PER_DAY - used),
+    canUseTemplates: paid,
+  };
+}</code></pre>
+      <p class="mt-5 leading-relaxed">Load it as a classic script in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">popup.html</code> with <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">&lt;script src="access.js"&gt;&lt;/script&gt;</code> before <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">popup.js</code>, and in the service worker with <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">importScripts("access.js")</code>. The popup then waits for the DOM and asks:</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">// popup.js
+document.addEventListener("DOMContentLoaded", async () =&gt; {
+  const access = await getAccess();
+  const btn = document.querySelector("#export");
+  btn.disabled = !access.canExport;
+  if (access.exportsLeft !== null) {
+    btn.textContent = `Export (${access.exportsLeft} left today)`;
+  }
+  document.querySelector("#upgrade").hidden = access.paid;
+});</code></pre>
+      <p class="mt-5 leading-relaxed">Where the <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">license</code> value comes from is a separate concern: your server, a payment service, or a cache of either. See <a href="/guides/mv3-service-worker-state.html" class="text-accent hover:text-accentdk underline underline-offset-2">Keep state in a Manifest V3 service worker</a> for the cache with timestamp and max age.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Is hiding a button enough?</h2>
+      <p class="mt-5 leading-relaxed">No. Hiding is UI gating. It tells honest users what they can use. Enforcement means the code that does the work asks the same function before it runs. A user can open the DevTools, un-hide the button and click it; the handler in the service worker should still check <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">getAccess()</code> and refuse.</p>
+      <p class="mt-5 leading-relaxed">Both layers use the same function, so they cannot disagree. Keep the enforcement next to the work: in the message handler that performs the export, not in the popup that sends the message.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Can a client-side check prove that a user paid?</h2>
+      <p class="mt-5 leading-relaxed">No. Everything in the extension package is readable, and an unpacked copy can be edited. A user who changes <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">getAccess()</code> to return <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">paid: true</code> gets every feature that runs locally. No obfuscation changes that.</p>
+      <p class="mt-5 leading-relaxed">Two consequences:</p>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li><strong>Local features</strong> are gated for honest users. Most people pay rather than patch an extension, and the gate is enough. Accept that a determined user can bypass it.</li>
+        <li><strong>Server features</strong>, such as AI calls, sync or anything with a per-request cost, must check the paid state on the server for every request. The server looks up the user's entitlement; it never trusts a <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">paid</code> flag sent by the extension.</li>
+      </ul>
+      <p class="mt-5 leading-relaxed">The paid state itself must come from a system the user cannot edit: the payment provider's webhooks and a record a server keeps. A success page after checkout is not proof either, because anyone can open its URL.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">What should a free user see?</h2>
+      <p class="mt-5 leading-relaxed">The free tier should be useful on its own. A user who never pays should still understand what the extension does and why someone would pay for more. Patterns that work:</p>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li><strong>Usage limits</strong>, as in the sample: three exports per day, then a clear message. The user sees the value before the limit.</li>
+        <li><strong>Feature limits</strong>: the core job is free; templates, bulk actions or integrations are paid.</li>
+        <li><strong>Visible but locked</strong>: show paid features with a short label such as "Pro", and explain on click what they do. A feature the user never sees is a feature they never want.</li>
+      </ul>
+      <p class="mt-5 leading-relaxed">Avoid nagging. One upgrade prompt at the moment the user hits a limit beats a banner on every popup open.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Where does the upgrade button go?</h2>
+      <p class="mt-5 leading-relaxed">At the point of need. Put it in three places at most:</p>
+      <ol class="mt-5 list-decimal pl-6 space-y-2 leading-relaxed">
+        <li>Next to the limit message ("You used today's 3 exports. Upgrade for unlimited exports.").</li>
+        <li>On the locked feature itself, as the click action.</li>
+        <li>In a fixed spot in the popup or options page, for users who decide on their own.</li>
+      </ol>
+      <p class="mt-5 leading-relaxed">The button opens the checkout in a new tab. When the payment completes, the extension should refresh its paid state and update the open popup without asking the user to reinstall or restart. Listen for <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.storage.onChanged</code> in the popup and re-render when the <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">license</code> key changes.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">How should a free trial work?</h2>
+      <p class="mt-5 leading-relaxed">A trial is a start date plus a length. The access check adds one condition: <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">paid || inTrial</code>. Decide the length in code, for example seven days.</p>
+      <p class="mt-5 leading-relaxed">Where the start date lives matters. A date stored only in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.storage.local</code> resets when the user reinstalls or clears the extension's data, so the trial restarts. A start date kept on a server and bound to something the user confirms, such as an email address, survives a reinstall. For more on trial design, see <a href="/blog/free-trials-chrome-extension.html" class="text-accent hover:text-accentdk underline underline-offset-2">free trials in a Chrome extension</a>.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Do it with your AI assistant</h2>
+      <p class="mt-5 leading-relaxed">Paste this into Claude Code, Cursor or a similar coding assistant inside your extension's repository:</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">Read https://extcharge.com/guides/freemium-chrome-extension.html and apply it to this extension.</code></pre>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Adding payments</h2>
+      <p class="mt-5 leading-relaxed">The shared access check needs a paid state it can trust. ExtCharge does the server side: Stripe Checkout on your own Stripe account, webhooks for renewals, failed payments, cancellations, and full refunds of one-time purchases, and server-side trials bound to a confirmed email. Your <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">getAccess()</code> reads <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">user.paid</code> and <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">user.trialStartedAt</code> from <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">extpay.getUser()</code>. The <a href="/ai-setup.html" class="text-accent hover:text-accentdk underline underline-offset-2">one-prompt setup</a> lets your AI assistant wire it in, and the <a href="/docs.html" class="text-accent hover:text-accentdk underline underline-offset-2">integration guide</a> covers every call.</p>
+
+    </article>
+
+    <div class="mt-14 rounded-lg border border-line p-6">
+      <p class="font-semibold">Try ExtCharge on your extension</p>
+      <p class="mt-2 text-muted leading-relaxed">Connect your Stripe account, register your extension and add a plan. The dashboard walks you through it.</p>
+      <div class="mt-4 flex flex-wrap gap-3 text-sm">
+        <a href="https://pay.extcharge.com/dashboard" class="bg-accent hover:bg-accentdk text-paper rounded-md px-4 py-2 font-medium transition-colors">Create your account</a>
+        <a href="https://extcharge.com/docs.html" class="border border-line hover:border-ink rounded-md px-4 py-2 font-medium transition-colors">Read the integration guide</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-line">
+    <div class="mx-auto max-w-5xl px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-muted">
+      <span class="font-mono">ext<span class="text-accent">charge</span></span>
+      <nav class="flex items-center gap-5">
+        <a href="/impressum.html" class="hover:text-ink transition-colors">Impressum</a>
+        <a href="/datenschutz.html" class="hover:text-ink transition-colors">Datenschutz</a>
+        <a href="/terms.html" class="hover:text-ink transition-colors">Terms</a>
+      </nav>
+      <span>Made and operated in Germany.</span>
+    </div>
+  </footer>
+</body>
+</html>

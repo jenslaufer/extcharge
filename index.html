@@ -38,6 +38,18 @@
     "areaServed": "Worldwide"
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ExtCharge",
+    "url": "https://extcharge.com/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Chrome, Firefox, Edge, Opera, Brave",
+    "description": "Hosted payments for browser extensions. Connect your own Stripe account and add subscriptions, one-time purchases and free trials with a small client library. No backend needed.",
+    "publisher": { "@type": "Organization", "name": "ExtCharge", "url": "https://extcharge.com/" }
+  }
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -81,6 +93,7 @@
       </a>
       <nav class="flex items-center gap-5">
         <a href="/docs.html" class="hidden sm:inline text-sm font-medium text-muted hover:text-ink transition-colors">Docs</a>
+        <a href="/guides/" class="hidden sm:inline text-sm font-medium text-muted hover:text-ink transition-colors">Guides</a>
         <a href="/blog/" class="hidden sm:inline text-sm font-medium text-muted hover:text-ink transition-colors">Blog</a>
         <a href="https://pay.extcharge.com/dashboard" class="text-sm font-medium text-muted hover:text-ink transition-colors">Sign in</a>
         <a href="https://pay.extcharge.com/dashboard"
@@ -158,8 +171,8 @@
           <p class="text-muted leading-relaxed text-[15px]">
             Magic-link login makes the email the identity: a customer reinstalls or
             switches machines and they're still paid — no password resets, no angry
-            support tickets. Works on Chrome, Firefox, Edge, Opera, and Brave, in 135+
-            currencies. And trials are enforced on our server, so users can't reset them
+            support tickets. Works on Chrome, Firefox, Edge, Opera, and Brave, with prices
+            in USD, EUR, GBP, CHF, CAD or AUD. And trials are enforced on our server, so users can't reset them
             from the console.
           </p>
         </div>

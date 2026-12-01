@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keep state in a Manifest V3 service worker — ExtCharge</title>
+  <meta name="description" content="Chrome stops an idle MV3 service worker after 30 seconds, so globals vanish. Keep state in chrome.storage, schedule work with chrome.alarms, and cache server answers with a timestamp." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://extcharge.com/guides/mv3-service-worker-state.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ExtCharge" />
+  <meta property="og:title" content="Keep state in a Manifest V3 service worker" />
+  <meta property="og:description" content="Chrome stops an idle MV3 service worker after 30 seconds, so globals vanish. Keep state in chrome.storage, schedule work with chrome.alarms, and cache server answers with a timestamp." />
+  <meta property="og:url" content="https://extcharge.com/guides/mv3-service-worker-state.html" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Keep state in a Manifest V3 service worker",
+    "description": "Chrome stops an idle MV3 service worker after 30 seconds, so globals vanish. Keep state in chrome.storage, schedule work with chrome.alarms, and cache server answers with a timestamp.",
+    "datePublished": "2026-12-01",
+    "dateModified": "2026-12-01",
+    "inLanguage": "en",
+    "url": "https://extcharge.com/guides/mv3-service-worker-state.html",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://extcharge.com/guides/mv3-service-worker-state.html"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "ExtCharge"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "ExtCharge"
+    }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: '#0b0f0e',
+            paper: '#fbfbf9',
+            accent: '#0f8a5f',
+            accentdk: '#0a6647',
+            muted: '#5b635f',
+            line: '#e6e7e2',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { -webkit-font-smoothing: antialiased; }
+    .label { letter-spacing: 0.08em; }
+  </style>
+</head>
+
+<body class="bg-paper text-ink font-sans antialiased">
+
+  <!-- Nav -->
+  <header class="border-b border-line">
+    <div class="mx-auto max-w-5xl px-6 h-16 flex items-center justify-between">
+      <a href="/" class="font-mono font-semibold text-lg tracking-tight">
+        ext<span class="text-accent">charge</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm">
+        <a href="/docs.html" class="text-muted hover:text-ink transition-colors">Docs</a>
+        <a href="/guides/" class="text-muted hover:text-ink transition-colors">Guides</a>
+        <a href="/blog/" class="text-muted hover:text-ink transition-colors">Blog</a>
+        <a href="https://pay.extcharge.com/dashboard" class="text-muted hover:text-ink transition-colors">Sign in</a>
+        <a href="https://pay.extcharge.com/dashboard" class="bg-accent hover:bg-accentdk text-paper rounded-md px-3 py-1.5 transition-colors">Get started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-2xl px-6 py-16">
+    <p class="label font-mono text-xs uppercase text-muted">Guide</p>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight">Keep state in a Manifest V3 service worker</h1>
+    <p class="mt-3 text-muted">1 December 2026</p>
+
+    <article class="mt-10 text-[1.0625rem]">
+      <p class="mt-0 leading-relaxed">In a Manifest V3 extension, Chrome stops the service worker after 30 seconds without events, and every global variable is lost with it. Keep state in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.storage</code>, schedule recurring work with <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.alarms</code> instead of <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">setInterval</code>, and cache server answers together with a timestamp so the extension can decide when to refresh and what to do offline.</p>
+      <p class="mt-5 leading-relaxed">This guide shows the lifecycle, picks the right storage area for each kind of data, and ends with a cache pattern you can copy.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Why does my service worker forget its variables?</h2>
+      <p class="mt-5 leading-relaxed">The MV3 background script is an event-driven service worker, not a persistent page. Chrome starts it when an event arrives and terminates it when it has nothing to do. According to the Chrome documentation, termination happens:</p>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li>after 30 seconds of inactivity,</li>
+        <li>when a single event or API call takes longer than 5 minutes to process,</li>
+        <li>when a <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">fetch()</code> response takes more than 30 seconds to arrive.</li>
+      </ul>
+      <p class="mt-5 leading-relaxed">Receiving an event or calling an extension API resets the idle timer. That keeps a busy worker alive, but you cannot count on it. The next time an event arrives, Chrome runs your script from the top. A counter, a cached token or a "loaded" flag held in a global variable is gone.</p>
+      <p class="mt-5 leading-relaxed">Two rules follow. First, treat globals as a cache that may be empty at any moment. Second, register every event listener synchronously at the top level of the script, not inside a function or after an <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">await</code>. Chrome dispatches the waking event right after the script runs, and a listener added later misses it.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Which chrome.storage area should I use?</h2>
+      <p class="mt-5 leading-relaxed">The Web Storage API (<code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">localStorage</code>) is not available in extension service workers. Use <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.storage</code>, which needs the <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">storage</code> permission and works from the service worker, the popup, the options page and content scripts.</p>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li><strong><code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.storage.local</code></strong> stores data on the device. The limit is 10 MB (5 MB in Chrome 113 and earlier), more with the <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">unlimitedStorage</code> permission. It survives browser restarts and is cleared when the extension is removed. Use it for settings that are device-specific, caches and IDs.</li>
+        <li><strong><code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.storage.sync</code></strong> follows the user across browsers where they are signed in with sync on. It is small: about 100 KB in total and 8 KB per item, with at most 512 items and 120 write operations per minute. If sync is disabled, it behaves like local storage. Use it for small user preferences.</li>
+        <li><strong><code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.storage.session</code></strong> lives in memory. The limit is 10 MB (1 MB in Chrome 111 and earlier). It is cleared when the browser restarts and when the extension is disabled, reloaded or updated. Content scripts cannot read it by default. Use it for state that should survive a service worker restart but not a browser restart, such as a short-lived token.</li>
+      </ul>
+      <p class="mt-5 leading-relaxed">Writes are asynchronous. Await them before you rely on the value elsewhere, and keep one key per concern so two parts of the extension do not overwrite each other's objects.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">How do I run something every hour without setInterval?</h2>
+      <p class="mt-5 leading-relaxed"><code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">setInterval</code> and long <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">setTimeout</code> calls die with the worker. Use <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.alarms</code> instead, with the <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">alarms</code> permission. An alarm fires an <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">onAlarm</code> event, and Chrome wakes the service worker to deliver it. Older Chrome versions enforced a minimum period of one minute, later 30 seconds; check the current alarms reference for your target version. For cache refreshes you want minutes or hours anyway.</p>
+      <p class="mt-5 leading-relaxed">Two details matter. Alarms do not wake a sleeping device; missed alarms fire once when it wakes. And Chrome's own documentation recommends checking that important alarms exist each time the service worker starts, because persistence across browser restarts is not reliable in every version. The sample below does both.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">How do I cache a server answer and refresh it?</h2>
+      <p class="mt-5 leading-relaxed">Store the answer together with the time you got it. Every reader then compares the timestamp with a maximum age. Fresh enough: use it. Too old: fetch again. Fetch fails: fall back to the last answer, but only up to a hard limit.</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">// background.js (MV3 service worker, classic script)
+const API_URL = "https://api.example.com/status";
+const MAX_AGE_MS = 60 * 60 * 1000;           // refresh after 1 hour
+const OFFLINE_LIMIT_MS = 3 * 24 * 60 * 60 * 1000; // trust old data up to 3 days
+
+async function fetchStatus() {
+  const res = await fetch(API_URL, { signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+async function getStatus(force = false) {
+  const { status } = await chrome.storage.local.get("status");
+  const age = status ? Date.now() - status.checkedAt : Infinity;
+  if (!force &amp;&amp; age &lt; MAX_AGE_MS) return status.value;
+  try {
+    const value = await fetchStatus();
+    await chrome.storage.local.set({ status: { value, checkedAt: Date.now() } });
+    return value;
+  } catch (err) {
+    // Offline or server error: use the last answer while it is not too old.
+    return age &lt; OFFLINE_LIMIT_MS ? status.value : null;
+  }
+}
+
+async function ensureAlarm() {
+  const alarm = await chrome.alarms.get("refresh-status");
+  if (!alarm) await chrome.alarms.create("refresh-status", { periodInMinutes: 60 });
+}
+
+// Listeners: top level, registered synchronously.
+chrome.runtime.onInstalled.addListener(ensureAlarm);
+chrome.runtime.onStartup.addListener(ensureAlarm);
+ensureAlarm(); // also on every service worker start
+chrome.alarms.onAlarm.addListener((alarm) =&gt; {
+  if (alarm.name === "refresh-status") getStatus(true);
+});
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) =&gt; {
+  if (msg.type !== "getStatus") return;
+  getStatus().then(sendResponse);
+  return true; // answer asynchronously
+});</code></pre>
+      <p class="mt-5 leading-relaxed">The manifest needs <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">"permissions": ["storage", "alarms"]</code> and, if your server does not send CORS headers for the extension origin, the API host in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">host_permissions</code>. The popup asks for the value with <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.runtime.sendMessage({ type: "getStatus" })</code>, or reads <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.storage.local</code> directly if it only needs the cached copy.</p>
+      <p class="mt-5 leading-relaxed">The timeout on <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">fetch</code> keeps a slow server from holding the worker near its 30-second fetch limit.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">What should happen when the extension is offline?</h2>
+      <p class="mt-5 leading-relaxed">Decide this on purpose. The cached answer has two ages that matter:</p>
+      <ol class="mt-5 list-decimal pl-6 space-y-2 leading-relaxed">
+        <li><strong>Max age.</strong> Below it, the answer is fresh and you skip the network. One hour is a reasonable start for data that changes rarely.</li>
+        <li><strong>Offline limit.</strong> Above max age but below this limit, a failed refresh still returns the old answer. Above it, the extension treats the answer as unknown and shows a neutral state, for example "Cannot reach the server. Retry."</li>
+      </ol>
+      <p class="mt-5 leading-relaxed">A short offline limit means users lose features during an outage. A long one means stale data lives longer. Write the numbers down and use the same function everywhere, so the popup and the background never disagree.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Do it with your AI assistant</h2>
+      <p class="mt-5 leading-relaxed">Paste this into Claude Code, Cursor or a similar coding assistant inside your extension's repository:</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">Read https://extcharge.com/guides/mv3-service-worker-state.html and apply it to this extension.</code></pre>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Adding payments</h2>
+      <p class="mt-5 leading-relaxed">The same pattern is how an extension caches "has this user paid". A server holds the truth, and the extension keeps a timestamped copy so the popup answers fast and survives short outages. ExtCharge runs that server side for you: you connect your own Stripe account, and the extension asks <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">extpay.getUser()</code> for the paid state. The <a href="/ai-setup.html" class="text-accent hover:text-accentdk underline underline-offset-2">one-prompt setup</a> lets your AI assistant add it, and the <a href="/docs.html" class="text-accent hover:text-accentdk underline underline-offset-2">integration guide</a> covers the manifest and every call.</p>
+
+    </article>
+
+    <div class="mt-14 rounded-lg border border-line p-6">
+      <p class="font-semibold">Try ExtCharge on your extension</p>
+      <p class="mt-2 text-muted leading-relaxed">Connect your Stripe account, register your extension and add a plan. The dashboard walks you through it.</p>
+      <div class="mt-4 flex flex-wrap gap-3 text-sm">
+        <a href="https://pay.extcharge.com/dashboard" class="bg-accent hover:bg-accentdk text-paper rounded-md px-4 py-2 font-medium transition-colors">Create your account</a>
+        <a href="https://extcharge.com/docs.html" class="border border-line hover:border-ink rounded-md px-4 py-2 font-medium transition-colors">Read the integration guide</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-line">
+    <div class="mx-auto max-w-5xl px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-muted">
+      <span class="font-mono">ext<span class="text-accent">charge</span></span>
+      <nav class="flex items-center gap-5">
+        <a href="/impressum.html" class="hover:text-ink transition-colors">Impressum</a>
+        <a href="/datenschutz.html" class="hover:text-ink transition-colors">Datenschutz</a>
+        <a href="/terms.html" class="hover:text-ink transition-colors">Terms</a>
+      </nav>
+      <span>Made and operated in Germany.</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User accounts in a browser extension without your own backend — ExtCharge</title>
+  <meta name="description" content="Three ways to identify users in a browser extension without a backend: an anonymous install ID, chrome.identity with Google sign-in, or an email link from a hosted service. Trade-offs included." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://extcharge.com/guides/user-accounts-chrome-extension.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ExtCharge" />
+  <meta property="og:title" content="User accounts in a browser extension without your own backend" />
+  <meta property="og:description" content="Three ways to identify users in a browser extension without a backend: an anonymous install ID, chrome.identity with Google sign-in, or an email link from a hosted service. Trade-offs included." />
+  <meta property="og:url" content="https://extcharge.com/guides/user-accounts-chrome-extension.html" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "User accounts in a browser extension without your own backend",
+    "description": "Three ways to identify users in a browser extension without a backend: an anonymous install ID, chrome.identity with Google sign-in, or an email link from a hosted service. Trade-offs included.",
+    "datePublished": "2026-12-01",
+    "dateModified": "2026-12-01",
+    "inLanguage": "en",
+    "url": "https://extcharge.com/guides/user-accounts-chrome-extension.html",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://extcharge.com/guides/user-accounts-chrome-extension.html"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "ExtCharge"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "ExtCharge"
+    }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: '#0b0f0e',
+            paper: '#fbfbf9',
+            accent: '#0f8a5f',
+            accentdk: '#0a6647',
+            muted: '#5b635f',
+            line: '#e6e7e2',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { -webkit-font-smoothing: antialiased; }
+    .label { letter-spacing: 0.08em; }
+  </style>
+</head>
+
+<body class="bg-paper text-ink font-sans antialiased">
+
+  <!-- Nav -->
+  <header class="border-b border-line">
+    <div class="mx-auto max-w-5xl px-6 h-16 flex items-center justify-between">
+      <a href="/" class="font-mono font-semibold text-lg tracking-tight">
+        ext<span class="text-accent">charge</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm">
+        <a href="/docs.html" class="text-muted hover:text-ink transition-colors">Docs</a>
+        <a href="/guides/" class="text-muted hover:text-ink transition-colors">Guides</a>
+        <a href="/blog/" class="text-muted hover:text-ink transition-colors">Blog</a>
+        <a href="https://pay.extcharge.com/dashboard" class="text-muted hover:text-ink transition-colors">Sign in</a>
+        <a href="https://pay.extcharge.com/dashboard" class="bg-accent hover:bg-accentdk text-paper rounded-md px-3 py-1.5 transition-colors">Get started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-2xl px-6 py-16">
+    <p class="label font-mono text-xs uppercase text-muted">Guide</p>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight">User accounts in a browser extension without your own backend</h1>
+    <p class="mt-3 text-muted">1 December 2026</p>
+
+    <article class="mt-10 text-[1.0625rem]">
+      <p class="mt-0 leading-relaxed">A browser extension can identify users without a backend of your own in three ways: an anonymous install ID stored in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.storage.local</code>, Google sign-in through <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.identity</code>, or an email link sent by a hosted service. The install ID is private but lost on reinstall, Google sign-in works smoothly only in Chrome, and the email link works in every browser at the cost of one confirmation step.</p>
+      <p class="mt-5 leading-relaxed">This guide compares the three on what usually breaks: reinstalls, multiple devices, other browsers and privacy.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Do I need user accounts at all?</h2>
+      <p class="mt-5 leading-relaxed">Often not. An extension that keeps settings on one device needs no identity. You need one as soon as something must follow the user: a purchase, a trial that must not restart, data on a second computer, or support requests you want to match to a person. Decide which of these you need before you pick a method, because each method solves a different subset.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">How does an anonymous install ID work?</h2>
+      <p class="mt-5 leading-relaxed">The extension creates a random ID on first use and stores it locally. It sends the ID with requests so a server, yours or a service's, can keep records per install.</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">// identity.js — works in the service worker, popup and options page
+async function getInstallId() {
+  const { installId } = await chrome.storage.local.get("installId");
+  if (installId) return installId;
+  const id = crypto.randomUUID();
+  await chrome.storage.local.set({ installId: id });
+  return id;
+}
+
+chrome.runtime.onInstalled.addListener(async ({ reason }) =&gt; {
+  if (reason === "install") await getInstallId();
+});</code></pre>
+      <p class="mt-5 leading-relaxed">Creating the ID in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">onInstalled</code> avoids two contexts generating different IDs at the same moment. <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">getInstallId()</code> still creates one if it is missing, for example after the user cleared the extension's data.</p>
+      <p class="mt-5 leading-relaxed">Trade-offs:</p>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li><strong>Reinstall:</strong> <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.storage.local</code> is cleared when the extension is removed. A reinstall gets a new ID, and anything bound to the old one is unreachable.</li>
+        <li><strong>Multi-device:</strong> each browser profile has its own ID. Nothing links them.</li>
+        <li><strong>Privacy:</strong> the best of the three. The ID says nothing about the person.</li>
+      </ul>
+      <p class="mt-5 leading-relaxed">Do not put the ID in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.storage.sync</code> to make it follow the user. Sync only works where the user has browser sync on, and it falls back to local storage otherwise, so the result is unpredictable.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Can I use Google sign-in with chrome.identity?</h2>
+      <p class="mt-5 leading-relaxed">In Chrome, yes. <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.identity.getAuthToken()</code> returns an OAuth2 access token for the Google account in the browser, using the client ID and scopes in the <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">oauth2</code> section of <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">manifest.json</code>. It needs the <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">identity</code> permission. The user may have to sign in to Chrome or approve the scopes.</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">// Requires "permissions": ["identity"] and an "oauth2" block in manifest.json.
+async function signInWithGoogle() {
+  const { token } = await chrome.identity.getAuthToken({ interactive: true });
+  return token; // send it to a server that verifies it with Google
+}</code></pre>
+      <p class="mt-5 leading-relaxed">The limitation is portability. Microsoft Edge lists <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">identity.getAuthToken</code> as unsupported and points to <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">launchWebAuthFlow</code> instead. Firefox's <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">identity</code> API offers only <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">launchWebAuthFlow</code> and <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">getRedirectURL</code>. <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">launchWebAuthFlow</code> opens a provider's login page in a web view and returns the redirect URL, which means you configure an OAuth client yourself and handle the response.</p>
+      <p class="mt-5 leading-relaxed">Trade-offs:</p>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li><strong>Reinstall and multi-device:</strong> good. The Google account is the identity.</li>
+        <li><strong>Other browsers:</strong> a separate code path, or no sign-in at all.</li>
+        <li><strong>Privacy:</strong> you learn the user's Google identity and ask for an OAuth consent. Some users of a small tool will not grant that.</li>
+        <li><strong>Still needs a server:</strong> a token proves nothing to the extension itself. Something outside the extension must verify it before it means anything.</li>
+      </ul>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">How does an email link from a hosted service work?</h2>
+      <p class="mt-5 leading-relaxed">The user types an email address on a hosted page. The service sends a link. The user clicks it, the service marks the address as confirmed, and the extension learns which confirmed email belongs to this install. There is no password to store or reset.</p>
+      <p class="mt-5 leading-relaxed">Trade-offs:</p>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li><strong>Reinstall and multi-device:</strong> good. The user confirms the same address again on the new install and gets the same account.</li>
+        <li><strong>Other browsers:</strong> works the same everywhere, because it is a web page and an inbox.</li>
+        <li><strong>Privacy:</strong> you hold an email address. Name the service as a processor in your privacy policy.</li>
+        <li><strong>Friction:</strong> one switch to the inbox. Ask for it when it pays off for the user, for example when they buy or start a trial, not on first run.</li>
+      </ul>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Which method should I pick?</h2>
+      <ol class="mt-5 list-decimal pl-6 space-y-2 leading-relaxed">
+        <li><strong>Settings only, one device:</strong> no account. Use <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.storage</code>.</li>
+        <li><strong>Usage records or anonymous analytics:</strong> install ID.</li>
+        <li><strong>Chrome-only, Google-centric audience, own server:</strong> <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.identity</code>.</li>
+        <li><strong>Purchases or trials that must survive reinstalls, any browser, no server of your own:</strong> email link through a hosted service.</li>
+      </ol>
+      <p class="mt-5 leading-relaxed">The methods combine well. Start with an install ID for everyone, and attach a confirmed email only when the user pays or starts a trial. Then most users stay anonymous, and the ones with something to lose can recover it.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Do it with your AI assistant</h2>
+      <p class="mt-5 leading-relaxed">Paste this into Claude Code, Cursor or a similar coding assistant inside your extension's repository:</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">Read https://extcharge.com/guides/user-accounts-chrome-extension.html and apply it to this extension.</code></pre>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Adding payments</h2>
+      <p class="mt-5 leading-relaxed">ExtCharge uses the combined approach. Every install gets a random key on first use, and ExtCharge holds no personal data for it until the user pays or starts a trial. A trial starts when the user confirms the link sent to their inbox. On a new device or browser, <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">extpay.openLoginPage()</code> asks for the email the user confirmed or paid with; after they confirm it, the purchase follows them. The <a href="/ai-setup.html" class="text-accent hover:text-accentdk underline underline-offset-2">one-prompt setup</a> lets your AI assistant add it, and the <a href="/docs.html" class="text-accent hover:text-accentdk underline underline-offset-2">integration guide</a> covers every call.</p>
+
+    </article>
+
+    <div class="mt-14 rounded-lg border border-line p-6">
+      <p class="font-semibold">Try ExtCharge on your extension</p>
+      <p class="mt-2 text-muted leading-relaxed">Connect your Stripe account, register your extension and add a plan. The dashboard walks you through it.</p>
+      <div class="mt-4 flex flex-wrap gap-3 text-sm">
+        <a href="https://pay.extcharge.com/dashboard" class="bg-accent hover:bg-accentdk text-paper rounded-md px-4 py-2 font-medium transition-colors">Create your account</a>
+        <a href="https://extcharge.com/docs.html" class="border border-line hover:border-ink rounded-md px-4 py-2 font-medium transition-colors">Read the integration guide</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-line">
+    <div class="mx-auto max-w-5xl px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-muted">
+      <span class="font-mono">ext<span class="text-accent">charge</span></span>
+      <nav class="flex items-center gap-5">
+        <a href="/impressum.html" class="hover:text-ink transition-colors">Impressum</a>
+        <a href="/datenschutz.html" class="hover:text-ink transition-colors">Datenschutz</a>
+        <a href="/terms.html" class="hover:text-ink transition-colors">Terms</a>
+      </nav>
+      <span>Made and operated in Germany.</span>
+    </div>
+  </footer>
+</body>
+</html>

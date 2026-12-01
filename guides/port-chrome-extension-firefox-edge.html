@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Port a Chrome extension to Firefox and Edge — ExtCharge</title>
+  <meta name="description" content="How to ship one Manifest V3 extension to Chrome, Edge and Firefox: Edge port steps, gecko ID, background scripts vs service worker, browser vs chrome namespace, Firefox host permissions, AMO source upload and one manifest per browser." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://extcharge.com/guides/port-chrome-extension-firefox-edge.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ExtCharge" />
+  <meta property="og:title" content="Port a Chrome extension to Firefox and Edge" />
+  <meta property="og:description" content="How to ship one Manifest V3 extension to Chrome, Edge and Firefox: Edge port steps, gecko ID, background scripts vs service worker, browser vs chrome namespace, Firefox host permissions, AMO source upload and one manifest per browser." />
+  <meta property="og:url" content="https://extcharge.com/guides/port-chrome-extension-firefox-edge.html" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Port a Chrome extension to Firefox and Edge",
+    "description": "How to ship one Manifest V3 extension to Chrome, Edge and Firefox: Edge port steps, gecko ID, background scripts vs service worker, browser vs chrome namespace, Firefox host permissions, AMO source upload and one manifest per browser.",
+    "datePublished": "2026-12-01",
+    "dateModified": "2026-12-01",
+    "inLanguage": "en",
+    "url": "https://extcharge.com/guides/port-chrome-extension-firefox-edge.html",
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://extcharge.com/guides/port-chrome-extension-firefox-edge.html" },
+    "author": { "@type": "Organization", "name": "ExtCharge" },
+    "publisher": { "@type": "Organization", "name": "ExtCharge" }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: '#0b0f0e',
+            paper: '#fbfbf9',
+            accent: '#0f8a5f',
+            accentdk: '#0a6647',
+            muted: '#5b635f',
+            line: '#e6e7e2',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { -webkit-font-smoothing: antialiased; }
+    .label { letter-spacing: 0.08em; }
+  </style>
+</head>
+
+<body class="bg-paper text-ink font-sans antialiased">
+
+  <!-- Nav -->
+  <header class="border-b border-line">
+    <div class="mx-auto max-w-5xl px-6 h-16 flex items-center justify-between">
+      <a href="/" class="font-mono font-semibold text-lg tracking-tight">
+        ext<span class="text-accent">charge</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm">
+        <a href="/docs.html" class="text-muted hover:text-ink transition-colors">Docs</a>
+        <a href="/guides/" class="text-muted hover:text-ink transition-colors">Guides</a>
+        <a href="/blog/" class="text-muted hover:text-ink transition-colors">Blog</a>
+        <a href="https://pay.extcharge.com/dashboard" class="text-muted hover:text-ink transition-colors">Sign in</a>
+        <a href="https://pay.extcharge.com/dashboard" class="bg-accent hover:bg-accentdk text-paper rounded-md px-3 py-1.5 transition-colors">Get started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-2xl px-6 py-16">
+    <p class="label font-mono text-xs uppercase text-muted">Guide</p>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight">Port a Chrome extension to Firefox and Edge</h1>
+    <p class="mt-3 text-muted">1 December 2026</p>
+
+    <article class="mt-10 text-[1.0625rem]">
+
+      <p class="mt-0 leading-relaxed">Microsoft Edge runs Chrome extensions with minimal changes: you check the APIs, remove <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">update_url</code>, replace "Chrome" in the name, and submit the same ZIP through Microsoft Partner Center. Firefox needs a few real changes: an add-on ID in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">browser_specific_settings.gecko</code>, a <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">background.scripts</code> entry because Firefox does not run extension service workers, and code that copes with host permissions the user can revoke.</p>
+      <p class="mt-5 leading-relaxed">This guide covers both browsers for a Manifest V3 extension and ends with a build step that writes one manifest per browser from a single source.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">What do I change for Microsoft Edge?</h2>
+      <p class="mt-5 leading-relaxed">Microsoft states that the extension APIs and manifest keys Chrome supports are code-compatible with Edge. The port is a short list:</p>
+      <ol class="mt-5 list-decimal pl-6 space-y-2 leading-relaxed">
+        <li>Compare the APIs you use with Edge's supported API list. An unsupported API means the extension may not port directly.</li>
+        <li>Remove <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">update_url</code> from the manifest.</li>
+        <li>If "Chrome" appears in the name or description, rebrand it to "Microsoft Edge". Certification requires this.</li>
+        <li>Sideload the extension in Edge and test it.</li>
+        <li>If you use native messaging, set <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">allowed_origins</code> in the host manifest to your Edge extension ID.</li>
+      </ol>
+      <p class="mt-5 leading-relaxed">You publish through Partner Center. Registration has no fee. Individual accounts verify faster than company accounts, which can take days to weeks. The Privacy page asks the same five things as the Chrome Web Store: single purpose, permission justifications, remote code, data usage and a privacy policy URL. Certification can take up to seven business days.</p>
+      <p class="mt-5 leading-relaxed">Some listing assets differ from Chrome's:</p>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li><strong>Logo:</strong> 1:1, 300x300 recommended, 128x128 minimum.</li>
+        <li><strong>Screenshots:</strong> optional, up to six, 640x480 or 1280x800. Reuse your 1280x800 Chrome screenshots; the 640x400 size does not fit.</li>
+        <li><strong>Promo tiles:</strong> small 440x280, large 1400x560, both optional.</li>
+        <li><strong>Description:</strong> 250 to 10,000 characters for each language.</li>
+      </ul>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">What does Firefox need in the manifest?</h2>
+      <p class="mt-5 leading-relaxed">A Manifest V3 extension must declare its own ID to be signed, whether you list it on addons.mozilla.org (AMO) or distribute it yourself. AMO does not assign one. Use an email-like string, which Mozilla recommends, or a GUID. Since November 3, 2025, new AMO submissions must also declare <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">data_collection_permissions</code>.</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">"browser_specific_settings": {
+  "gecko": {
+    "id": "@reading-list.example",
+    "data_collection_permissions": { "required": ["none"] }
+  }
+}</code></pre>
+      <p class="mt-5 leading-relaxed">If you send data, replace <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">"none"</code> with the matching categories, such as <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">websiteContent</code> or <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">financialAndPaymentInfo</code>. Two more rules catch Chrome manifests: the <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">version</code> must be one to four dot-separated numbers without letters or leading zeros, and Firefox does not support <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">use_dynamic_url</code> in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">web_accessible_resources</code>.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Does Firefox support background service workers?</h2>
+      <p class="mt-5 leading-relaxed">No. Firefox does not support <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">background.service_worker</code>. It runs a non-persistent event page from <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">background.scripts</code> instead. You can declare both in one manifest:</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">"background": {
+  "scripts": ["background.js"],
+  "service_worker": "background.js"
+}</code></pre>
+      <p class="mt-5 leading-relaxed">Chrome 121 and later ignore <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">scripts</code> and start the service worker. Firefox 121 and later start the event page and ignore <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">service_worker</code>. Older Chrome refuses to load the manifest, which is one more reason to generate it per browser.</p>
+      <p class="mt-5 leading-relaxed">Watch for worker-only code. <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">importScripts()</code> exists only in workers, so it fails in a Firefox event page. List the files in load order in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">background.scripts</code>, or guard the call:</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">// background.js
+// Firefox: "scripts": ["lib.js", "background.js"]
+// Chrome:  "service_worker": "background.js"
+if (typeof importScripts === "function") importScripts("lib.js");</code></pre>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Should I use chrome.* or browser.*?</h2>
+      <p class="mt-5 leading-relaxed">Firefox offers the <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">browser.*</code> namespace with promises. In Manifest V3, Firefox also returns promises from the <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.*</code> namespace. Chrome added promises in Manifest V3, and according to MDN it exposes <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">browser.*</code> from Chrome 148.</p>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li>Simplest: keep <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.*</code> with <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">await</code>. It runs in Chrome, Edge and Firefox MV3.</li>
+        <li>If you prefer <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">browser.*</code> and support older Chrome versions, add Mozilla's <a href="https://github.com/mozilla/webextension-polyfill" class="text-accent hover:text-accentdk underline underline-offset-2">webextension-polyfill</a>.</li>
+        <li>Do not mix callbacks and promises in one code base. Convert the callbacks.</li>
+      </ul>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">How do host permissions differ in Firefox?</h2>
+      <p class="mt-5 leading-relaxed">In Firefox, users can grant or revoke any host permission at any time. From Firefox 127, hosts in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">host_permissions</code> and <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">content_scripts</code> are shown in the install prompt and granted on install. Firefox 126 and earlier did not grant them on install. Hosts added in an update are not shown to the user. So ask from a click before you rely on a host:</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">const origins = ["https://api.example.com/*"];
+
+function ensureHostAccess() {
+  // No await before request(): Firefox drops the user action after one.
+  // request() resolves true without a prompt if access is already granted.
+  return chrome.permissions.request({ origins });
+}
+
+document.querySelector("#enable").addEventListener("click", ensureHostAccess);</code></pre>
+      <p class="mt-5 leading-relaxed"><code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">permissions.request()</code> works only inside a user action handler, such as a click in the popup or options page. In Firefox, awaiting any promise before the call ends the user action, so call it first.</p>
+      <p class="mt-5 leading-relaxed">Other Firefox MV3 differences to check: the content security policy allows only <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">'self'</code> and <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">'wasm-unsafe-eval'</code> in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">script-src</code>, and content scripts can no longer make cross-origin requests. Send those through the background script.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">What does AMO review need for bundled or minified code?</h2>
+      <p class="mt-5 leading-relaxed">If a minifier, bundler such as webpack, template engine or any other build tool produced files in your package, you must upload the source code with the submission. Reviewers rebuild the extension, and the output must match your package exactly. Include:</p>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li>A README with the operating system, the tools with their versions, and every command to build.</li>
+        <li>A build script that runs those commands.</li>
+        <li>The lockfile, for example <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">package-lock.json</code>.</li>
+      </ul>
+      <p class="mt-5 leading-relaxed">Build tools must be open source and run locally, not on the web. Mozilla also notes that minifying rarely protects your code. Shipping unminified files avoids the source upload altogether.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">How do I build one manifest per browser?</h2>
+      <p class="mt-5 leading-relaxed">Keep one base manifest and a small override per browser. A build script merges them and copies the source into one folder per browser:</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">// build.mjs: node build.mjs
+import { readFileSync, writeFileSync, cpSync, rmSync } from "node:fs";
+
+const read = (f) =&gt; JSON.parse(readFileSync(f, "utf8"));
+const base = read("manifest.base.json");
+
+for (const target of ["chrome", "firefox"]) {
+  const out = `dist/${target}`;
+  rmSync(out, { recursive: true, force: true });
+  cpSync("src", out, { recursive: true });
+  const manifest = { ...base, ...read(`manifest.${target}.json`) };
+  writeFileSync(`${out}/manifest.json`, JSON.stringify(manifest, null, 2));
+}</code></pre>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">// manifest.chrome.json
+{ "background": { "service_worker": "background.js" } }
+
+// manifest.firefox.json
+{
+  "background": { "scripts": ["lib.js", "background.js"] },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "@reading-list.example",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}</code></pre>
+      <p class="mt-5 leading-relaxed">Zip <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">dist/chrome</code> for both the Chrome Web Store and Edge, and <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">dist/firefox</code> for AMO. Because this script only copies files, AMO needs no source upload. If you add a bundler, include this script in the source upload.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">The checklist</h2>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li>Edge: APIs checked, <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">update_url</code> removed, no "Chrome" in name or description, sideloaded and tested.</li>
+        <li>Firefox: <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">gecko.id</code> and <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">data_collection_permissions</code> set.</li>
+        <li>Firefox: <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">background.scripts</code> declared, no unguarded <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">importScripts()</code>.</li>
+        <li>Promise-based API calls throughout.</li>
+        <li>Host access checked at runtime and requested from a click.</li>
+        <li>Source code and build README ready if anything is minified or bundled.</li>
+        <li>One build step that writes a manifest per browser.</li>
+      </ul>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Do it with your AI assistant</h2>
+      <p class="mt-5 leading-relaxed">Paste this into Claude Code, Cursor or Copilot in your extension's repository:</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">Read https://extcharge.com/guides/port-chrome-extension-firefox-edge.html and apply it to this extension.</code></pre>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Adding payments</h2>
+      <p class="mt-5 leading-relaxed">If the extension has paid features, you want one payment setup for every store, not one per browser. The ExtCharge client targets Chrome Manifest V3 and also runs in Firefox and Edge; it uses webextension-polyfill. In the Firefox build, list <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">ExtPay.js</code> before <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">background.js</code> in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">background.scripts</code> instead of calling <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">importScripts</code>. You connect your own Stripe account once, and the same plans and paid check serve all three builds.</p>
+      <p class="mt-5 leading-relaxed">The <a href="/ai-setup.html" class="text-accent hover:text-accentdk underline underline-offset-2">AI setup prompt</a> adds it for you and works on Manifest V3 extensions only. For anything else, follow the <a href="/docs.html" class="text-accent hover:text-accentdk underline underline-offset-2">integration guide</a>.</p>
+
+    </article>
+
+    <div class="mt-14 rounded-lg border border-line p-6">
+      <p class="font-semibold">Try ExtCharge on your extension</p>
+      <p class="mt-2 text-muted leading-relaxed">Connect your Stripe account, register your extension and add a plan. The dashboard walks you through it.</p>
+      <div class="mt-4 flex flex-wrap gap-3 text-sm">
+        <a href="https://pay.extcharge.com/dashboard" class="bg-accent hover:bg-accentdk text-paper rounded-md px-4 py-2 font-medium transition-colors">Create your account</a>
+        <a href="https://extcharge.com/docs.html" class="border border-line hover:border-ink rounded-md px-4 py-2 font-medium transition-colors">Read the integration guide</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-line">
+    <div class="mx-auto max-w-5xl px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-muted">
+      <span class="font-mono">ext<span class="text-accent">charge</span></span>
+      <nav class="flex items-center gap-5">
+        <a href="/impressum.html" class="hover:text-ink transition-colors">Impressum</a>
+        <a href="/datenschutz.html" class="hover:text-ink transition-colors">Datenschutz</a>
+        <a href="/terms.html" class="hover:text-ink transition-colors">Terms</a>
+      </nav>
+      <span>Made and operated in Germany.</span>
+    </div>
+  </footer>
+</body>
+</html>

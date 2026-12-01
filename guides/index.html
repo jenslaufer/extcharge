@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chrome extension guides — ExtCharge</title>
+  <meta name="description" content="Practical guides for Manifest V3 extension developers: service worker state, freemium, user accounts, publishing to the Chrome Web Store and porting to Firefox and Edge." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://extcharge.com/guides/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ExtCharge" />
+  <meta property="og:title" content="Chrome extension guides — ExtCharge" />
+  <meta property="og:description" content="Practical guides for Manifest V3 extension developers: service worker state, freemium, user accounts, publishing to the Chrome Web Store and porting to Firefox and Edge." />
+  <meta property="og:url" content="https://extcharge.com/guides/" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: '#0b0f0e',
+            paper: '#fbfbf9',
+            accent: '#0f8a5f',
+            accentdk: '#0a6647',
+            muted: '#5b635f',
+            line: '#e6e7e2',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { -webkit-font-smoothing: antialiased; }
+    .label { letter-spacing: 0.08em; }
+  </style>
+</head>
+
+<body class="bg-paper text-ink font-sans antialiased">
+
+  <!-- Nav -->
+  <header class="border-b border-line">
+    <div class="mx-auto max-w-5xl px-6 h-16 flex items-center justify-between">
+      <a href="/" class="font-mono font-semibold text-lg tracking-tight">
+        ext<span class="text-accent">charge</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm">
+        <a href="/docs.html" class="text-muted hover:text-ink transition-colors">Docs</a>
+        <a href="/guides/" class="text-muted hover:text-ink transition-colors">Guides</a>
+        <a href="/blog/" class="text-muted hover:text-ink transition-colors">Blog</a>
+        <a href="https://pay.extcharge.com/dashboard" class="text-muted hover:text-ink transition-colors">Sign in</a>
+        <a href="https://pay.extcharge.com/dashboard" class="bg-accent hover:bg-accentdk text-paper rounded-md px-3 py-1.5 transition-colors">Get started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-2xl px-6 py-16">
+    <p class="label font-mono text-xs uppercase text-muted">Guides</p>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight">Chrome extension guides</h1>
+    <p class="mt-3 text-muted leading-relaxed">Practical guides for Manifest V3 extension developers: service worker state, freemium, user accounts, publishing to the Chrome Web Store and porting to Firefox and Edge.</p>
+
+    <ul class="mt-12 space-y-10">
+      <li>
+        <h2 class="text-xl font-semibold tracking-tight">
+          <a href="/guides/mv3-service-worker-state.html" class="hover:text-accent transition-colors">Keep state in a Manifest V3 service worker</a>
+        </h2>
+        <p class="mt-2 text-muted leading-relaxed">Chrome stops an idle MV3 service worker after 30 seconds, so globals vanish. Keep state in chrome.storage, schedule work with chrome.alarms, and cache server answers with a timestamp.</p>
+      </li>
+      <li>
+        <h2 class="text-xl font-semibold tracking-tight">
+          <a href="/guides/freemium-chrome-extension.html" class="hover:text-accent transition-colors">Freemium in a Chrome extension: gate paid features cleanly</a>
+        </h2>
+        <p class="mt-2 text-muted leading-relaxed">One shared access check, UI gating versus real enforcement, what free users see, where the upgrade button goes, trials, and why a client-side check is not proof of payment.</p>
+      </li>
+      <li>
+        <h2 class="text-xl font-semibold tracking-tight">
+          <a href="/guides/user-accounts-chrome-extension.html" class="hover:text-accent transition-colors">User accounts in a browser extension without your own backend</a>
+        </h2>
+        <p class="mt-2 text-muted leading-relaxed">Three ways to identify users in a browser extension without a backend: an anonymous install ID, chrome.identity with Google sign-in, or an email link from a hosted service. Trade-offs included.</p>
+      </li>
+      <li>
+        <h2 class="text-xl font-semibold tracking-tight">
+          <a href="/guides/chrome-web-store-publishing-checklist.html" class="hover:text-accent transition-colors">Chrome Web Store publishing checklist (and common rejections)</a>
+        </h2>
+        <p class="mt-2 text-muted leading-relaxed">What you need to publish a Chrome extension: developer account and fee, listing images and sizes, the Privacy practices tab, minimal permissions, no remote code, review times and the rejection reasons reviewers cite.</p>
+      </li>
+      <li>
+        <h2 class="text-xl font-semibold tracking-tight">
+          <a href="/guides/port-chrome-extension-firefox-edge.html" class="hover:text-accent transition-colors">Port a Chrome extension to Firefox and Edge</a>
+        </h2>
+        <p class="mt-2 text-muted leading-relaxed">How to ship one Manifest V3 extension to Chrome, Edge and Firefox: Edge port steps, gecko ID, background scripts vs service worker, browser vs chrome namespace, Firefox host permissions, AMO source upload and one manifest per browser.</p>
+      </li>
+    </ul>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-line">
+    <div class="mx-auto max-w-5xl px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-muted">
+      <span class="font-mono">ext<span class="text-accent">charge</span></span>
+      <nav class="flex items-center gap-5">
+        <a href="/impressum.html" class="hover:text-ink transition-colors">Impressum</a>
+        <a href="/datenschutz.html" class="hover:text-ink transition-colors">Datenschutz</a>
+        <a href="/terms.html" class="hover:text-ink transition-colors">Terms</a>
+      </nav>
+      <span>Made and operated in Germany.</span>
+    </div>
+  </footer>
+</body>
+</html>

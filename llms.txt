@@ -11,6 +11,14 @@ To add ExtCharge to an extension with an AI coding assistant, read and follow ht
 - [Client download](https://extcharge.com/downloads/ExtPay.js): classic script; ES module at https://extcharge.com/downloads/ExtPay.esm.js; LGPL-3.0
 - [Dashboard](https://pay.extcharge.com/dashboard): sign up, connect Stripe, register extensions, add plans
 
+## Guides
+
+- [Keep state in a Manifest V3 service worker](https://extcharge.com/guides/mv3-service-worker-state.html)
+- [Freemium in a Chrome extension](https://extcharge.com/guides/freemium-chrome-extension.html)
+- [User accounts in a browser extension without your own backend](https://extcharge.com/guides/user-accounts-chrome-extension.html)
+- [Chrome Web Store publishing checklist](https://extcharge.com/guides/chrome-web-store-publishing-checklist.html)
+- [Port a Chrome extension to Firefox and Edge](https://extcharge.com/guides/port-chrome-extension-firefox-edge.html)
+
 ## Legal
 
 - [Terms](https://extcharge.com/terms.html)

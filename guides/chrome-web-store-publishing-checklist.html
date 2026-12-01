@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chrome Web Store publishing checklist (and common rejections) — ExtCharge</title>
+  <meta name="description" content="What you need to publish a Chrome extension: developer account and fee, listing images and sizes, the Privacy practices tab, minimal permissions, no remote code, review times and the rejection reasons reviewers cite." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://extcharge.com/guides/chrome-web-store-publishing-checklist.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ExtCharge" />
+  <meta property="og:title" content="Chrome Web Store publishing checklist (and common rejections)" />
+  <meta property="og:description" content="What you need to publish a Chrome extension: developer account and fee, listing images and sizes, the Privacy practices tab, minimal permissions, no remote code, review times and the rejection reasons reviewers cite." />
+  <meta property="og:url" content="https://extcharge.com/guides/chrome-web-store-publishing-checklist.html" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Chrome Web Store publishing checklist (and common rejections)",
+    "description": "What you need to publish a Chrome extension: developer account and fee, listing images and sizes, the Privacy practices tab, minimal permissions, no remote code, review times and the rejection reasons reviewers cite.",
+    "datePublished": "2026-12-01",
+    "dateModified": "2026-12-01",
+    "inLanguage": "en",
+    "url": "https://extcharge.com/guides/chrome-web-store-publishing-checklist.html",
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://extcharge.com/guides/chrome-web-store-publishing-checklist.html" },
+    "author": { "@type": "Organization", "name": "ExtCharge" },
+    "publisher": { "@type": "Organization", "name": "ExtCharge" }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: '#0b0f0e',
+            paper: '#fbfbf9',
+            accent: '#0f8a5f',
+            accentdk: '#0a6647',
+            muted: '#5b635f',
+            line: '#e6e7e2',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { -webkit-font-smoothing: antialiased; }
+    .label { letter-spacing: 0.08em; }
+  </style>
+</head>
+
+<body class="bg-paper text-ink font-sans antialiased">
+
+  <!-- Nav -->
+  <header class="border-b border-line">
+    <div class="mx-auto max-w-5xl px-6 h-16 flex items-center justify-between">
+      <a href="/" class="font-mono font-semibold text-lg tracking-tight">
+        ext<span class="text-accent">charge</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm">
+        <a href="/docs.html" class="text-muted hover:text-ink transition-colors">Docs</a>
+        <a href="/guides/" class="text-muted hover:text-ink transition-colors">Guides</a>
+        <a href="/blog/" class="text-muted hover:text-ink transition-colors">Blog</a>
+        <a href="https://pay.extcharge.com/dashboard" class="text-muted hover:text-ink transition-colors">Sign in</a>
+        <a href="https://pay.extcharge.com/dashboard" class="bg-accent hover:bg-accentdk text-paper rounded-md px-3 py-1.5 transition-colors">Get started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-2xl px-6 py-16">
+    <p class="label font-mono text-xs uppercase text-muted">Guide</p>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight">Chrome Web Store publishing checklist (and common rejections)</h1>
+    <p class="mt-3 text-muted">1 December 2026</p>
+
+    <article class="mt-10 text-[1.0625rem]">
+
+      <p class="mt-0 leading-relaxed">To publish on the Chrome Web Store you need a developer account with a one-time $5 registration fee, a ZIP of your Manifest V3 extension, a listing with a 128x128 icon and at least one screenshot, and a complete Privacy practices tab. Most rejections trace back to a few causes: permissions the extension does not use, remotely hosted code, missing or misleading listing details, a missing privacy policy, and features that do not work as described.</p>
+      <p class="mt-5 leading-relaxed">This guide walks through each step in the order the developer dashboard asks for it, then lists the rejection codes you are most likely to see and how to fix them.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">What do I need before the first upload?</h2>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li><strong>A developer account.</strong> Open the developer dashboard, agree to the developer agreement and program policies, and pay the one-time $5 registration fee.</li>
+        <li><strong>A verified contact email.</strong> Verification is required for new accounts. The store sends a confirmation link to the address you enter on the Account page.</li>
+        <li><strong>A publisher name.</strong> It appears under "Offered by" on your listing.</li>
+        <li><strong>A physical address, if you sell anything.</strong> Only items that offer purchases, additional features or subscriptions must include one.</li>
+        <li><strong>A ZIP of the extension.</strong> Upload it in the dashboard. If the manifest and ZIP are valid, you continue to the listing pages.</li>
+      </ul>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Which images and sizes does the listing need?</h2>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li><strong>Store icon (required):</strong> 128x128 PNG. Draw the artwork at 96x96 and leave 16 px of transparent padding on each side.</li>
+        <li><strong>Screenshots (at least one):</strong> 1280x800 or 640x400 pixels, up to five. Use all five slots. Show the real interface, not a slogan.</li>
+        <li><strong>Small promo tile (optional):</strong> 440x280. Items without one are shown after items that have one, so treat it as required.</li>
+        <li><strong>Marquee promo tile (optional):</strong> 1400x560. You need it only to be featured in the marquee.</li>
+      </ul>
+      <p class="mt-5 leading-relaxed">Write the description for people, not for search. Lists of unrelated keywords count as keyword stuffing and get rejected. If users must pay to get basic functionality, the policy requires you to say so in the description.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">What goes in the Privacy practices tab?</h2>
+      <p class="mt-5 leading-relaxed">The tab has five parts. Reviewers compare each answer with your code and your listing.</p>
+      <ol class="mt-5 list-decimal pl-6 space-y-2 leading-relaxed">
+        <li><strong>Single purpose.</strong> One narrow purpose that is easy to understand. "Saves highlighted text from any page to a reading list" works. "Productivity toolkit" does not.</li>
+        <li><strong>Permission justifications.</strong> One entry for each permission in the manifest. Remove permissions you do not need before you write justifications for them.</li>
+        <li><strong>Remote code.</strong> Declare whether the extension runs remote code. For Manifest V3 the honest answer is almost always "No" (see below).</li>
+        <li><strong>Data usage.</strong> Tick the types of user data you collect and certify the disclosure statements. The answers must match your privacy policy.</li>
+        <li><strong>Privacy policy URL.</strong> The policy should say how data is collected, used and disclosed. An inaccessible policy is a rejection reason.</li>
+      </ol>
+      <p class="mt-5 leading-relaxed">A justification should name the feature, not restate the permission:</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">storage:   Saves the user's reading list and settings locally.
+activeTab: Reads the selected text on the current tab when the
+           user clicks the toolbar button.
+scripting: Injects the highlight script into that tab after the click.</code></pre>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">How do I keep permissions minimal?</h2>
+      <p class="mt-5 leading-relaxed">The policy asks for the narrowest permissions your features need. Broad host patterns such as <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">&lt;all_urls&gt;</code>, <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">*://*/*</code> and <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">https://*/*</code> also make review slower, because they give access to the user's whole browsing.</p>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li>Use <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">activeTab</code> if you only act on the current tab after a click. It grants temporary access, shows no install warning, and replaces many uses of <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">&lt;all_urls&gt;</code>.</li>
+        <li>List the exact hosts you call in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">host_permissions</code>.</li>
+        <li>Move rarely used features to <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">optional_permissions</code> and request them when the user turns the feature on.</li>
+        <li>Search the code for each permission. If nothing uses it, delete it.</li>
+      </ul>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">// Before: broad, slow to review
+"permissions": ["tabs", "storage", "scripting"],
+"host_permissions": ["&lt;all_urls&gt;"]
+
+// After: what the features use
+"permissions": ["activeTab", "storage", "scripting"],
+"host_permissions": ["https://api.example.com/*"]</code></pre>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">What counts as remote code in Manifest V3?</h2>
+      <p class="mt-5 leading-relaxed">Remotely hosted code is anything the browser executes that is loaded from somewhere other than the extension's own files: JavaScript and WebAssembly. Manifest V3 extensions must bundle all the code they use. Data is fine. JSON and CSS from your server do not count as remote code.</p>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li>No <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">&lt;script src="https://..."&gt;</code> in extension pages.</li>
+        <li>No <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">eval()</code> or <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">new Function()</code> on strings fetched from a server.</li>
+        <li>Download third-party libraries into the package instead of loading them from a CDN.</li>
+      </ul>
+      <p class="mt-5 leading-relaxed">Minified code is allowed. Obfuscated code is not, and it is a rejection reason on its own.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">How long does review take?</h2>
+      <p class="mt-5 leading-relaxed">Google says most reviews finish within a few days but can take up to a few weeks. If an item has been pending for more than three weeks, contact developer support. Reviews can take longer after a rejection or warning. Reviewers look more closely at new developers, new extensions, powerful permissions, broad host access, large code bases and big code changes. Small, focused updates move fastest.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Why do Chrome extensions get rejected?</h2>
+      <p class="mt-5 leading-relaxed">The rejection email names a reference ID. These are the ones that hit ordinary extensions most often, with the fix for each:</p>
+      <ul class="mt-5 list-disc pl-6 space-y-3 leading-relaxed">
+        <li><strong>Yellow Magnesium, functionality not working.</strong> The extension does not work as described, often because of a packaging error. Install the exact ZIP you upload as an unpacked extension in a clean profile and test every feature from the listing.</li>
+        <li><strong>Purple Potassium, excessive permissions.</strong> A permission is unused or not needed. Remove it, or justify it with a concrete feature.</li>
+        <li><strong>Blue Argon, Manifest V3 requirements.</strong> Remote code or execution of fetched strings. Bundle the code.</li>
+        <li><strong>Yellow Zinc, missing or insufficient metadata.</strong> Missing icon, title, screenshots or description, or misleading ones.</li>
+        <li><strong>Purple Lithium, disclosure policy.</strong> Privacy policy missing, unreachable, or silent about data you collect.</li>
+        <li><strong>Purple Nickel, prominent disclosure.</strong> User data is collected without a clear notice and consent in the extension itself.</li>
+        <li><strong>Red Magnesium, Red Copper, Red Lithium, Red Argon, single purpose.</strong> Unrelated features bundled together. Split them or drop some.</li>
+        <li><strong>Red Titanium, obfuscation.</strong> Code is obfuscated or hides what it does. Ship readable or plainly minified code.</li>
+        <li><strong>Yellow Potassium, minimum functionality.</strong> The extension only links to a website or does too little.</li>
+        <li><strong>Yellow Argon, keyword stuffing.</strong> Remove keyword lists from the title and description.</li>
+      </ul>
+      <p class="mt-5 leading-relaxed">Fix the cause, upload the corrected package, and resubmit.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">The checklist</h2>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li>Developer account registered, fee paid, contact email verified.</li>
+        <li>Physical address added if you sell features or subscriptions.</li>
+        <li>Manifest V3, no remote code, no obfuscation.</li>
+        <li>Every permission used and justified. No broad host pattern you can replace.</li>
+        <li>Icon 128x128, five screenshots at 1280x800, small promo tile 440x280.</li>
+        <li>Description states the single purpose and any paid features.</li>
+        <li>Data usage ticked and matching the privacy policy. Policy URL reachable.</li>
+        <li>Uploaded ZIP tested unpacked in a clean profile.</li>
+      </ul>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Do it with your AI assistant</h2>
+      <p class="mt-5 leading-relaxed">Paste this into Claude Code, Cursor or Copilot in your extension's repository:</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">Read https://extcharge.com/guides/chrome-web-store-publishing-checklist.html and apply it to this extension.</code></pre>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Adding payments</h2>
+      <p class="mt-5 leading-relaxed">The Chrome Web Store has no built-in payments. Google deprecated Chrome Web Store payments in September 2020 and stopped charging through them in February 2021. Today an item can be free or charge through any payment system you choose. If you sell features, say so in the description, make clear that you, not Google, are the seller, and add a physical address to your account.</p>
+      <p class="mt-5 leading-relaxed">ExtCharge connects your own Stripe account and adds plans, checkout and a paid check to a Manifest V3 extension. Let your assistant add it with the <a href="/ai-setup.html" class="text-accent hover:text-accentdk underline underline-offset-2">AI setup prompt</a>, or follow the <a href="/docs.html" class="text-accent hover:text-accentdk underline underline-offset-2">integration guide</a>.</p>
+
+    </article>
+
+    <div class="mt-14 rounded-lg border border-line p-6">
+      <p class="font-semibold">Try ExtCharge on your extension</p>
+      <p class="mt-2 text-muted leading-relaxed">Connect your Stripe account, register your extension and add a plan. The dashboard walks you through it.</p>
+      <div class="mt-4 flex flex-wrap gap-3 text-sm">
+        <a href="https://pay.extcharge.com/dashboard" class="bg-accent hover:bg-accentdk text-paper rounded-md px-4 py-2 font-medium transition-colors">Create your account</a>
+        <a href="https://extcharge.com/docs.html" class="border border-line hover:border-ink rounded-md px-4 py-2 font-medium transition-colors">Read the integration guide</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-line">
+    <div class="mx-auto max-w-5xl px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-muted">
+      <span class="font-mono">ext<span class="text-accent">charge</span></span>
+      <nav class="flex items-center gap-5">
+        <a href="/impressum.html" class="hover:text-ink transition-colors">Impressum</a>
+        <a href="/datenschutz.html" class="hover:text-ink transition-colors">Datenschutz</a>
+        <a href="/terms.html" class="hover:text-ink transition-colors">Terms</a>
+      </nav>
+      <span>Made and operated in Germany.</span>
+    </div>
+  </footer>
+</body>
+</html>
