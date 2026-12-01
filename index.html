@@ -80,9 +80,10 @@
         ext<span class="text-accent">charge</span>
       </a>
       <nav class="flex items-center gap-5">
-        <a href="#waitlist"
+        <a href="https://pay.extcharge.com/dashboard" class="text-sm font-medium text-muted hover:text-ink transition-colors">Sign in</a>
+        <a href="https://pay.extcharge.com/dashboard"
            class="text-sm font-medium px-4 py-2 rounded-md bg-ink text-paper hover:bg-black transition-colors">
-          Get early access
+          Get started
         </a>
       </nav>
     </div>
@@ -103,11 +104,11 @@
         webhook debugging on your side.
       </p>
       <div class="mt-9 flex flex-col sm:flex-row gap-3 sm:items-center">
-        <a href="#waitlist"
+        <a href="https://pay.extcharge.com/dashboard"
            class="inline-flex justify-center px-6 py-3 rounded-md bg-accent text-white font-semibold hover:bg-accentdk transition-colors">
-          Get early access
+          Get started free
         </a>
-        <span class="text-sm text-muted">We're building it now. Leave your email — you're first in line when it ships.</span>
+        <span class="text-sm text-muted">No monthly fee. Connect Stripe and set your first price in minutes.</span>
       </div>
     </section>
 
@@ -203,13 +204,13 @@
     <section class="py-16 border-t border-line">
       <h2 class="font-mono text-xs uppercase label text-muted mb-6">Pricing</h2>
       <p class="text-xl font-semibold max-w-2xl leading-snug">
-        A small percentage per transaction.
+        5% per transaction.
         <span class="text-muted font-medium">No monthly fee, no setup fee — you pay only when you earn.</span>
       </p>
       <p class="mt-4 text-muted leading-relaxed max-w-2xl">
-        We're aiming to land a little under the going 5% for hosted extension payments;
-        the exact rate isn't final — it gets locked with the first cohort.
-        <a href="#waitlist" class="text-accent font-medium hover:text-accentdk">Leave your email below to be in that room.</a>
+        Stripe deducts the fee automatically from each payment; Stripe's own processing
+        fees apply as usual. Your revenue lands in your own Stripe account.
+        <a href="https://pay.extcharge.com/dashboard" class="text-accent font-medium hover:text-accentdk">Create your account.</a>
       </p>
     </section>
 
@@ -218,16 +219,21 @@
       <div class="max-w-xl">
         <h2 class="text-2xl font-bold tracking-tight">Ship the extension. Not the billing server.</h2>
         <p class="mt-3 text-muted leading-relaxed">
-          ExtCharge is in validation — we're building it now. Leave your email and you
-          get first access, plus a vote on pricing and what ships first.
+          Create an account, connect your Stripe and add the snippet to your extension.
+          Your first sale is the first time you pay anything.
         </p>
-        <p class="mt-3 text-muted leading-relaxed">
-          And if it turns out ExtCharge isn't right for you when it ships, you walk away
+        <a href="https://pay.extcharge.com/dashboard"
+           class="mt-6 inline-flex justify-center px-6 py-3 rounded-md bg-accent text-white font-semibold hover:bg-accentdk transition-colors">
+          Get started free
+        </a>
+        <p class="mt-6 text-muted leading-relaxed">
+          And if ExtCharge stops being right for you, you walk away
           whole: the client library is open source and your money is already in your own
           Stripe — nothing is held hostage.
         </p>
 
-        <form id="waitlist-form" class="mt-7 flex flex-col sm:flex-row gap-3" novalidate>
+        <p class="mt-8 text-sm font-medium">Not ready yet? Get occasional product updates.</p>
+        <form id="waitlist-form" class="mt-3 flex flex-col sm:flex-row gap-3" novalidate>
           <!-- honeypot: hidden from humans, bots fill it -->
           <input type="text" name="hp" id="hp" tabindex="-1" autocomplete="off"
                  class="hidden" aria-hidden="true" />
@@ -237,15 +243,14 @@
                         focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent
                         placeholder:text-muted/70" />
           <button type="submit"
-                  class="px-6 py-3 rounded-md bg-accent text-white font-semibold
-                         hover:bg-accentdk transition-colors disabled:opacity-50">
-            Get early access
+                  class="px-6 py-3 rounded-md border border-line bg-white text-ink font-semibold
+                         hover:border-ink transition-colors disabled:opacity-50">
+            Keep me posted
           </button>
         </form>
         <p id="form-msg" class="mt-3 text-sm h-5" role="status" aria-live="polite"></p>
         <p class="mt-2 text-sm text-muted">
-          Email only — no credit card, no commitment. One message when it's ready;
-          unsubscribe any time.
+          Email only, no spam — unsubscribe any time.
         </p>
       </div>
     </section>
@@ -306,7 +311,7 @@
             body: JSON.stringify({ email, name: "", segment: SOURCE_SEGMENT, hp }),
           }).catch(() => {});
           form.reset();
-          msg.textContent = "You're on the list. We'll be in touch.";
+          msg.textContent = "Thanks — you'll hear from us.";
           msg.className = "mt-3 text-sm h-5 text-accent font-medium";
         } else {
           throw new Error("status " + res.status);

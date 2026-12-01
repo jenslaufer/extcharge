@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ExtensionPay alternative — ExtCharge, hosted in the EU</title>
-  <meta name="description" content="Thinking about leaving ExtPay? ExtCharge speaks the same ExtPay.js API, so you keep your payment code. Hosted in the EU, GDPR-first, a transparent percentage per transaction." />
+  <meta name="description" content="Thinking about leaving ExtPay? ExtCharge speaks the same ExtPay.js API, so you keep your payment code. Servers in Frankfurt, GDPR-first, 5% per transaction and no monthly fee." />
   <link rel="canonical" href="https://extcharge.com/extpay-alternative" />
 
   <!-- Open Graph -->
@@ -74,7 +74,7 @@
         "name": "Where does ExtCharge host data?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "In the European Union. ExtCharge is built and operated in Germany, GDPR-first, so there is no US data transfer to explain to your users."
+          "text": "On servers in Frankfurt, Germany. ExtCharge is built and operated in Germany, GDPR-first, and comes with a data processing agreement for your users' data."
         }
       },
       {
@@ -82,7 +82,7 @@
         "name": "What does ExtCharge cost?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "A transparent percentage per transaction, with no monthly fee and no setup fee. You pay only when you earn. Your money goes to your own Stripe account."
+          "text": "5% per transaction, with no monthly fee and no setup fee. You pay only when you earn. Your money goes to your own Stripe account."
         }
       },
       {
@@ -106,10 +106,13 @@
       <a href="/" class="font-mono font-semibold text-lg tracking-tight">
         ext<span class="text-accent">charge</span>
       </a>
-      <a href="/#waitlist"
-         class="text-sm font-medium px-4 py-2 rounded-md bg-ink text-paper hover:bg-black transition-colors">
-        Get early access
-      </a>
+      <nav class="flex items-center gap-5">
+        <a href="https://pay.extcharge.com/dashboard" class="text-sm font-medium text-muted hover:text-ink transition-colors">Sign in</a>
+        <a href="https://pay.extcharge.com/dashboard"
+           class="text-sm font-medium px-4 py-2 rounded-md bg-ink text-paper hover:bg-black transition-colors">
+          Get started
+        </a>
+      </nav>
     </div>
   </header>
 
@@ -129,11 +132,11 @@
         hosted in the EU, you don't start over. No rewrite, one store update.
       </p>
       <div class="mt-9 flex flex-col sm:flex-row gap-3 sm:items-center">
-        <a href="/#waitlist"
+        <a href="https://pay.extcharge.com/dashboard"
            class="inline-flex justify-center px-6 py-3 rounded-md bg-accent text-white font-semibold hover:bg-accentdk transition-colors">
-          Get early access
+          Get started free
         </a>
-        <span class="text-sm text-muted">We're building it now. Leave your email and you're first in line.</span>
+        <span class="text-sm text-muted">No monthly fee. Keep your ExtPay.js code.</span>
       </div>
     </section>
 
@@ -143,11 +146,11 @@
       <div class="grid sm:grid-cols-3 gap-px bg-line rounded-lg overflow-hidden border border-line">
         <div class="bg-paper p-7">
           <div class="font-mono text-accent text-sm mb-3">01</div>
-          <h3 class="font-semibold text-lg mb-2">EU data residency</h3>
+          <h3 class="font-semibold text-lg mb-2">Servers in Frankfurt</h3>
           <p class="text-muted leading-relaxed text-[15px]">
             If your users are in Europe, where their data lives is a question you'll be
-            asked. ExtCharge is hosted in the EU and operated in Germany, GDPR-first —
-            no US data transfer to document in your privacy policy.
+            asked. ExtCharge runs on servers in Frankfurt and is operated in Germany,
+            GDPR-first — with a ready data processing agreement for your privacy policy.
           </p>
         </div>
         <div class="bg-paper p-7">
@@ -165,7 +168,7 @@
           <h3 class="font-semibold text-lg mb-2">Fees you can read</h3>
           <p class="text-muted leading-relaxed text-[15px]">
             ExtensionPay's public rate is 5% per charge, on top of Stripe. ExtCharge is
-            a transparent percentage per transaction — no monthly fee, no setup fee. Your
+            5% per transaction as well — no monthly fee, no setup fee. Your
             money still goes to your own Stripe account.
           </p>
         </div>
@@ -207,7 +210,7 @@
             </tr>
             <tr>
               <td class="p-4 font-medium">Transaction fee</td>
-              <td class="p-4">A transparent % — no monthly fee</td>
+              <td class="p-4">5% — no monthly fee</td>
               <td class="p-4 text-muted">5% per charge (+ Stripe)</td>
             </tr>
             <tr class="bg-white">
@@ -248,14 +251,14 @@
         <div>
           <h3 class="font-semibold text-lg">Where does ExtCharge host data?</h3>
           <p class="text-muted leading-relaxed mt-1">
-            In the European Union. ExtCharge is built and operated in Germany, GDPR-first,
-            so there's no US data transfer to explain to your users.
+            On servers in Frankfurt, Germany. ExtCharge is built and operated in Germany,
+            GDPR-first, and comes with a data processing agreement for your users' data.
           </p>
         </div>
         <div>
           <h3 class="font-semibold text-lg">What does it cost?</h3>
           <p class="text-muted leading-relaxed mt-1">
-            A transparent percentage per transaction, no monthly fee, no setup fee — you pay
+            5% per transaction, no monthly fee, no setup fee — you pay
             only when you earn. Your money goes to your own Stripe account.
           </p>
         </div>
@@ -275,12 +278,13 @@
       <div class="max-w-xl">
         <h2 class="text-2xl font-bold tracking-tight">Want EU-hosted extension payments?</h2>
         <p class="mt-3 text-muted leading-relaxed">
-          We're building ExtCharge now. Leave your email — you'll get early access, a
-          guided migration when you're ready, and a say in what ships.
+          ExtCharge is live. Create an account, connect your Stripe and point your
+          extension at your new extension ID. Questions about migrating? Write to
+          <a href="mailto:jens.laufer@solytics.de" class="text-accent hover:text-accentdk">jens.laufer@solytics.de</a>.
         </p>
-        <a href="/#waitlist"
+        <a href="https://pay.extcharge.com/dashboard"
            class="mt-7 inline-flex justify-center px-6 py-3 rounded-md bg-accent text-white font-semibold hover:bg-accentdk transition-colors">
-          Get early access
+          Get started free
         </a>
       </div>
     </section>
