@@ -105,6 +105,8 @@
       <p class="mt-6 text-muted">ExtCharge adds subscriptions and one-time purchases to a browser extension without a backend of your own. You connect your own Stripe account; payments are charges on that account and you are the merchant of record. ExtCharge hosts the plan, checkout and trial pages and tells your extension whether a user has paid. The client targets Chrome Manifest V3 and also runs in Firefox and Edge (it uses webextension-polyfill). The fee is 5% per transaction, with no monthly or setup fee; Stripe's processing fees apply separately.</p>
 
       <!-- 1 -->
+      <p class="mt-8 rounded-md border border-line bg-white p-4"><strong>Using Claude Code, Cursor or Copilot?</strong> Let your assistant do it: <a href="/ai-setup.html">one prompt</a> asks about your pricing and adds ExtCharge to your extension.</p>
+
       <section id="quick-start" class="mt-12">
         <h2 class="text-xl font-semibold tracking-tight">Quick start</h2>
         <ol class="mt-4 list-decimal pl-5 space-y-2">
@@ -134,6 +136,7 @@
         <p class="mt-4">The client is a single file, <code>ExtPay.js</code> (a plain script build for <code>importScripts</code> and <code>&lt;script&gt;</code> tags). It is not on npm yet; download it and ship it inside your extension.</p>
         <ul class="mt-4 list-disc pl-5 space-y-2">
           <li><a href="https://extcharge.com/downloads/ExtPay.js">ExtPay.js</a> — the file you ship</li>
+          <li><a href="https://extcharge.com/downloads/ExtPay.esm.js">ExtPay.esm.js</a> — the same client as a self-contained ES module, for <code>"type": "module"</code> service workers: <code>import ExtPay from "./ExtPay.esm.js"</code>. The payment-page content script still uses <code>ExtPay.js</code>.</li>
           <li><a href="https://extcharge.com/downloads/ExtPay.src.js">ExtPay.src.js</a> — readable source</li>
           <li><a href="https://extcharge.com/downloads/NOTICE">NOTICE</a> — license and attribution</li>
         </ul>
@@ -390,6 +393,7 @@ if (user.paid || inTrial) {
         <a href="/impressum.html" class="hover:text-ink transition-colors">Impressum</a>
         <a href="/datenschutz.html" class="hover:text-ink transition-colors">Datenschutz</a>
         <a href="/terms.html" class="hover:text-ink transition-colors">Terms</a>
+        <a href="/ai-setup.html" class="hover:text-ink transition-colors">AI setup</a>
       </nav>
       <span>Made and operated in Germany.</span>
     </div>

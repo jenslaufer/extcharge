@@ -1229,7 +1229,7 @@ var ExtPay = (function () {
 
   // ExtCharge client — a fork of ExtPay.js 3.1.3 (https://github.com/Glench/ExtPay), LGPL-3.0.
   // Changes: host set at build time, own storage keys for key/user, ExtCharge wording. See NOTICE.
-  // DON'T USE THIS FILE IN YOUR EXTENSION. USE A FILE FROM THE /dist FOLDER INSTEAD.
+  // Source file. Extensions ship a built file: ExtPay.js (classic script) or ExtPay.esm.js (ES module).
 
 
 

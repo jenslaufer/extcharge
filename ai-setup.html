@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add payments to your Chrome extension with one AI prompt — ExtCharge</title>
+  <meta name="description" content="One prompt for Claude Code, Cursor or Copilot: it asks about your pricing, then adds subscriptions, one-time purchases and free trials to your Chrome extension with ExtCharge." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://extcharge.com/ai-setup.html" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: '#0b0f0e',
+            paper: '#fbfbf9',
+            accent: '#0f8a5f',
+            accentdk: '#0a6647',
+            muted: '#5b635f',
+            line: '#e6e7e2',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { -webkit-font-smoothing: antialiased; }
+    .label { letter-spacing: 0.08em; }
+    /* Docs only */
+    html { scroll-behavior: smooth; }
+    .doc section { scroll-margin-top: 32px; }
+    .doc a { color: #0f8a5f; transition: color 150ms cubic-bezier(0.2, 0, 0, 1); }
+    .doc a:hover { color: #0a6647; text-decoration: underline; text-underline-offset: 3px; }
+    .doc :not(pre) > code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.875em; background: #eeefea; padding: 1px 4px; border-radius: 4px; }
+    .doc pre { position: relative; background: #0b0f0e; color: #e8ebe7; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; line-height: 1.6; padding: 16px 20px; border-radius: 6px; overflow-x: auto; margin-top: 16px; }
+    .doc pre .c { color: #8a948f; }
+    .doc table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 16px; }
+    .doc th { text-align: left; font-weight: 600; border-bottom: 1px solid #0b0f0e; padding: 8px 16px 8px 0; }
+    .doc td { border-bottom: 1px solid #e6e7e2; padding: 8px 16px 8px 0; vertical-align: top; }
+    .copy { position: absolute; top: 8px; right: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a948f; background: #1a201e; border: 1px solid #2a302e; border-radius: 4px; padding: 4px 8px; cursor: pointer; transition: color 150ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms cubic-bezier(0.2, 0, 0, 1); }
+    .copy:hover { color: #fbfbf9; border-color: #5b635f; }
+    .copy:focus-visible { outline: 2px solid #0f8a5f; outline-offset: 2px; }
+    .toc a { display: block; padding: 4px 0 4px 12px; border-left: 1px solid #e6e7e2; color: #5b635f; transition: color 150ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms cubic-bezier(0.2, 0, 0, 1); }
+    .toc a:hover { color: #0b0f0e; border-left-color: #0b0f0e; }
+  </style>
+</head>
+
+<body class="bg-paper text-ink font-sans antialiased">
+
+  <!-- Nav -->
+  <header class="border-b border-line">
+    <div class="mx-auto max-w-5xl px-6 h-16 flex items-center justify-between">
+      <a href="/" class="font-mono font-semibold text-lg tracking-tight">
+        ext<span class="text-accent">charge</span>
+      </a>
+      <nav class="flex items-center gap-5">
+        <a href="/docs.html" class="text-sm font-medium text-muted hover:text-ink transition-colors">Docs</a>
+        <a href="/blog/" class="text-sm font-medium text-muted hover:text-ink transition-colors">Blog</a>
+        <a href="https://pay.extcharge.com/dashboard" class="text-sm font-medium text-muted hover:text-ink transition-colors">Sign in</a>
+        <a href="https://pay.extcharge.com/dashboard"
+           class="text-sm font-medium px-4 py-2 rounded-md bg-ink text-paper hover:bg-black transition-colors">
+          Get started
+        </a>
+      </nav>
+    </div>
+  </header>
+  <div class="mx-auto max-w-5xl px-6 py-16">
+    <main class="doc max-w-2xl leading-relaxed">
+      <p class="label font-mono text-xs uppercase text-accent mb-5">AI setup</p>
+      <h1 class="text-4xl font-bold tracking-tight leading-tight">Add payments to your extension with one prompt</h1>
+      <p class="mt-5 text-lg text-muted">Open your extension's folder in Claude Code, Cursor, Copilot or Windsurf and paste this. Your assistant asks how you want to charge, then wires up ExtCharge for you.</p>
+
+      <pre class="mt-8"><code>Read https://extcharge.com/ai-setup.txt and follow it to add paid plans to this extension.</code></pre>
+
+      <h2 id="what-it-asks" class="mt-12 text-2xl font-semibold tracking-tight">What your assistant asks</h2>
+      <ol class="mt-4 list-decimal pl-5 space-y-2">
+        <li>Subscription, one-time purchase, or both?</li>
+        <li>Plan names, prices and currencies.</li>
+        <li>A free trial, and how many days?</li>
+        <li>Which features are paid, and what free users see instead.</li>
+        <li>Where the Upgrade button goes.</li>
+      </ol>
+
+      <h2 id="what-it-does" class="mt-12 text-2xl font-semibold tracking-tight">What it does</h2>
+      <ul class="mt-4 list-disc pl-5 space-y-2">
+        <li>Reads your manifest and code first, and repeats the plan back before it edits anything.</li>
+        <li>Gives you a short checklist for the <a href="https://pay.extcharge.com/dashboard">dashboard</a>: sign up, connect Stripe, register the extension, add the plans with the exact names it will use.</li>
+        <li>Adds the client file, the manifest entries, the background setup, one shared access check with an offline fallback, and the Upgrade, trial and "Already paid?" entry points.</li>
+        <li>Ends with a test plan and a list of every file it changed.</li>
+      </ul>
+      <p class="mt-4">We tested the prompt on a popup extension with a classic service worker and on one with a module service worker, an options page and a content script. Review the changes like any other pull request.</p>
+
+      <h2 id="pricing" class="mt-12 text-2xl font-semibold tracking-tight">What it costs</h2>
+      <p class="mt-4">5% per transaction, no monthly fee, no setup fee. Customers pay on Stripe Checkout and the money goes to your own Stripe account. There is no test mode: test with a cheap plan and refund it.</p>
+      <p class="mt-6"><a href="https://pay.extcharge.com/dashboard" class="inline-flex justify-center px-6 py-3 rounded-md bg-accent text-white font-semibold hover:bg-accentdk transition-colors" style="text-decoration:none;color:#fff">Start earning</a></p>
+
+      <h2 id="full-prompt" class="mt-12 text-2xl font-semibold tracking-tight">The full prompt</h2>
+      <p class="mt-4">If your assistant cannot open URLs, paste the full text instead. Plain text: <a href="/ai-setup.txt">ai-setup.txt</a>. Prefer doing it by hand? Read the <a href="/docs.html">integration guide</a>.</p>
+      <details class="mt-4">
+        <summary class="cursor-pointer font-medium">Show the full prompt</summary>
+        <pre class="mt-4"><code># ExtCharge setup for AI coding assistants
+
+You are an AI coding assistant (Claude Code, Cursor, Copilot, Windsurf, or similar) working inside the source folder of a browser extension. Your job: add paid plans to this extension with ExtCharge, guided by the developer&#x27;s answers. Follow the phases below in order. Do not skip the questions.
+
+## What ExtCharge is (facts — do not add to them)
+
+- Hosted payments for browser extensions. The developer connects their own Stripe account; customers pay on Stripe Checkout; the money goes to the developer&#x27;s Stripe account. ExtCharge never holds the money.
+- Fee: 5% per transaction, no monthly fee, no setup fee. Stripe&#x27;s processing fees apply separately.
+- Plans: subscription (monthly, quarterly, yearly) or one-time purchase. Currencies: USD, EUR, GBP, CHF, CAD, AUD.
+- Free trials: started on a hosted page and bound to a confirmed email address on the server, so clearing storage or reinstalling does not reset them. The extension decides how long a trial lasts.
+- Dashboard: https://pay.extcharge.com/dashboard (sign up, connect Stripe, register the extension, add plans).
+- Client library: a single file, LGPL-3.0, API-compatible with ExtPay.js 3.1.3. Not on npm. Downloads:
+  - https://extcharge.com/downloads/ExtPay.js — classic script, for `importScripts` and `&lt;script&gt;` tags.
+  - https://extcharge.com/downloads/ExtPay.esm.js — self-contained ES module, for `&quot;type&quot;: &quot;module&quot;` service workers and bundlers: `import ExtPay from &quot;./ExtPay.esm.js&quot;`.
+- Full guide: https://extcharge.com/docs.html
+- There is no test mode. Payments are always real; test with a cheap plan and refund it in Stripe.
+- Do not claim anything else about ExtCharge. If something is not covered here or in the guide, say so.
+
+## Phase 1 — Read the project (no edits yet)
+
+0. This prompt targets Manifest V3 (the code below uses promise-based `chrome.*` APIs). If the extension uses `&quot;manifest_version&quot;: 2`, stop and tell the developer: migrate to MV3 first, or integrate by hand following https://extcharge.com/docs.html with callback-style APIs.
+1. Find `manifest.json` (or the manifest config of a framework such as WXT, Plasmo, CRXJS, or a Vite/webpack setup). Note: manifest version, background script or service worker (and whether it is `&quot;type&quot;: &quot;module&quot;`), popup, options page, content scripts, `permissions`, `host_permissions`, `content_security_policy`.
+2. Find where static files end up in the built extension (the folder that is copied unchanged, e.g. `public/`, `static/`, or the project root when there is no build step).
+3. List the extension&#x27;s user-facing features (buttons, menu items, settings, context menus, content-script actions) so you can ask which ones are paid.
+4. Report a short summary of what you found to the developer. Mention obvious existing problems you noticed (e.g. a missing permission), but do not fix them unless the developer asks.
+
+## Phase 2 — Ask the developer (one question at a time, wait for each answer)
+
+1. Pricing model: subscription, one-time purchase, or both?
+2. Prices: for each plan, a short name (lowercase, e.g. `monthly`, `yearly`, `lifetime`), the price, and the currency. Billing for subscriptions: monthly, quarterly or yearly.
+3. Free trial: yes or no? If yes, how many days?
+4. Which features are paid? Offer the list from Phase 1 and let the developer pick. For EACH paid feature ask what free users get instead (hidden, disabled with an upgrade hint, opens the payment page, or a limited version).
+5. Where should the &quot;Upgrade&quot; entry point go (popup button, options page, a hint next to a locked feature)?
+6. Does the extension already use ExtPay.js / ExtensionPay? If yes: existing paying users stay with the old provider; tell the developer to contact jens.laufer@solytics.de before switching. Do not promise an automatic migration.
+
+Then repeat the plan back in a short list and ask for confirmation before editing.
+
+## Phase 3 — Onboarding checklist for the developer
+
+Write this checklist with the exact values from Phase 2 and ask the developer to do it now (the code needs the extension ID from step 3):
+
+1. Open https://pay.extcharge.com/dashboard, create an account and confirm the email address.
+2. Connect Stripe (sign in to an existing Stripe account or create one).
+3. Register the extension. Copy the extension ID it shows (looks like `my-extension-3fa9c1`).
+4. Add each plan with exactly these values — plan name, price, currency, billing (monthly, quarterly, yearly or one-time): &lt;list them&gt;. The plan name must match the code exactly.
+5. Paste the extension ID here.
+
+While waiting, you may continue with Phase 4 using the placeholder `&quot;YOUR-EXTENSION-ID&quot;` and replace it once you have the ID.
+
+## Phase 4 — Integrate
+
+Make the smallest changes that fit the existing code style. Keep the existing formatting of `manifest.json` and other files. Do not refactor unrelated code.
+
+1. Add the client file next to the scripts that load it (usually the background script&#x27;s folder), inside the part of the project that is copied unchanged into the build (see Phase 1):
+   - Classic service worker or plain `&lt;script&gt;` pages: download `ExtPay.js`.
+   - `&quot;type&quot;: &quot;module&quot;` service worker or a bundler: download `ExtPay.esm.js` and import it.
+   - Download with `curl -fsSL -o &lt;path&gt;/ExtPay.js https://extcharge.com/downloads/ExtPay.js` (or the `.esm.js` URL). Never load it from the network at runtime: extensions must ship their code.
+   - The library is LGPL-3.0: also download `NOTICE`, `LICENSE`, `COPYING.LESSER` and `COPYING` from https://extcharge.com/downloads/ into a folder `licenses/extcharge/` (keep the file names) so the license ships with the extension. The library source is published at https://extcharge.com/downloads/ExtPay.src.js; nothing else is needed.
+   - If the background is a module but the content script needs the classic file, ship both files.
+2. Manifest:
+   - Add `&quot;storage&quot;` to `permissions` if missing.
+   - Add a content script that loads the classic `ExtPay.js` on the payment pages, running at document start:
+     `{ &quot;matches&quot;: [&quot;https://pay.extcharge.com/*&quot;], &quot;js&quot;: [&quot;ExtPay.js&quot;], &quot;run_at&quot;: &quot;document_start&quot; }`
+     The path is relative to the manifest (e.g. `&quot;src/ExtPay.js&quot;` if the file lives in `src/`). Use the classic file here even if the background uses the ES module.
+   - If the manifest has a `content_security_policy` (usually `extension_pages`, which also covers the service worker) that restricts `connect-src`, add `https://pay.extcharge.com`.
+   - No extra `host_permissions` are needed.
+3. Background: it must start the client created in the shared file from step 4 (never create a second client):
+   - Classic MV3 service worker: `importScripts(&quot;ExtPay.js&quot;, &quot;pro.js&quot;);` at the top, then `extpay.startBackground();`.
+   - Module service worker: `import { extpay } from &quot;./pro.js&quot;;` then `extpay.startBackground();`.
+   - `startBackground()` must run at the top level of the background, on every start of the worker.
+   - Refresh the cached access state when it changes: `extpay.onPaid.addListener(() =&gt; getAccess());` and `extpay.onTrialStarted.addListener(() =&gt; getAccess());` (import or load `getAccess` from the shared file). Add other reactions there if wanted (e.g. update the badge).
+4. One shared access check. Create the client ONCE in a small shared file next to the client file and reuse it everywhere:
+   - Module contexts (module service worker, `&lt;script type=&quot;module&quot;&gt;` pages): a file like `pro.js`:
+     ```js
+     import ExtPay from &quot;./ExtPay.esm.js&quot;;
+     export const extpay = ExtPay(&quot;YOUR-EXTENSION-ID&quot;);
+     const TRIAL_DAYS = &lt;from Phase 2, or 0&gt;;
+
+     // Access state for gating and for choosing buttons.
+     // maxAgeMs &gt; 0 reuses a recent answer instead of asking the server again.
+     export async function getAccess(maxAgeMs = 0) {
+       const { accessCache } = await chrome.storage.local.get(&quot;accessCache&quot;);
+       if (accessCache &amp;&amp; Date.now() - accessCache.at &lt; maxAgeMs) return accessCache;
+       try {
+         const user = await extpay.getUser();
+         const trialActive = TRIAL_DAYS &gt; 0 &amp;&amp; !!user.trialStartedAt &amp;&amp;
+           Date.now() - new Date(user.trialStartedAt).getTime() &lt; TRIAL_DAYS * 86400000;
+         const access = {
+           pro: user.paid || trialActive,
+           paid: user.paid,
+           trialActive,
+           trialUsed: !!user.trialStartedAt,
+           subscription: user.paid &amp;&amp; user.subscriptionStatus != null, // false for one-time purchases
+           at: Date.now(),
+         };
+         await chrome.storage.local.set({ accessCache: access });
+         return access;
+       } catch (e) {
+         // Offline or server unreachable: use the last known answer.
+         return accessCache || { pro: false, paid: false, trialActive: false, trialUsed: false, subscription: false, at: 0 };
+       }
+     }
+     export async function hasPro(maxAgeMs = 0) { return (await getAccess(maxAgeMs)).pro; }
+     ```
+   - Classic contexts (classic service worker, plain `&lt;script&gt;` pages): the same code without `import`/`export` (`const extpay = ExtPay(&quot;YOUR-EXTENSION-ID&quot;);` at the top), in a file loaded after `ExtPay.js` (`importScripts(&quot;ExtPay.js&quot;, &quot;pro.js&quot;)` in the worker; two `&lt;script&gt;` tags in pages, `ExtPay.js` first). Load it once per context; never declare `extpay` anywhere else.
+   - `getUser()` asks the server and throws when offline; never call it without the fallback above.
+   - `user.paid` is true for an active subscription or a one-time purchase; it is false when a subscription is past due or canceled and its paid period ended.
+   - Call it inside async functions or after `DOMContentLoaded`, never with top-level `await` in a classic script.
+   - Content scripts must not create their own client. Ask the background, and let the background reuse a recent answer so page loads don&#x27;t each hit the server. If the background already has an `onMessage` listener, add the branch to it instead of adding a second listener:
+     ```js
+     // background
+     chrome.runtime.onMessage.addListener((msg, sender, send) =&gt; {
+       if (msg.type === &quot;has-pro&quot;) { hasPro(10 * 60 * 1000).then(send); return true; }
+     });
+     // content script (classic script: no top-level await)
+     chrome.runtime.sendMessage({ type: &quot;has-pro&quot; }).then((pro) =&gt; { if (pro) { /* paid UI */ } });
+     ```
+   - Gate paid actions where they run: if a paid action is executed in the background (e.g. via a message), check `hasPro()` there too, and answer free users with something like `{ ok: false, reason: &quot;upgrade&quot; }` so the UI can show the upgrade hint or call `openPaymentPage()`.
+   - Gating in the extension is a convenience, not security: anything shipped in an extension can be modified by its user. Keep valuable server-side work (if any) behind your own server checks.
+5. Upgrade and trial entry points (from Phase 2):
+   - Upgrade: `extpay.openPaymentPage()` shows all plans; `extpay.openPaymentPage(&quot;yearly&quot;)` goes straight to one plan (use the exact plan name).
+   - Trial: `extpay.openTrialPage(&quot;&lt;N&gt;-day&quot;)` — the text only changes the page heading.
+   - &quot;Already paid?&quot; link: `extpay.openLoginPage()` for users on another device or browser.
+   - Optional price display: `const plans = await extpay.getPlans();` → `{ nickname, unitAmountCents, currency, interval, intervalCount }`. `currency` is a lowercase ISO code (`&quot;eur&quot;`), `interval` is `&quot;month&quot;`, `&quot;year&quot;` or `&quot;once&quot;`, and quarterly plans come back as `interval: &quot;month&quot;`, `intervalCount: 3`. Format with `new Intl.NumberFormat(undefined, { style: &quot;currency&quot;, currency: p.currency.toUpperCase() }).format(p.unitAmountCents / 100)`.
+   - Choose entry points from `getAccess()`: Upgrade while `!paid` (also during a trial); the trial button only while `!paid &amp;&amp; !trialUsed` (a trial can be started once per email); &quot;Manage subscription&quot; only when `subscription` is true — it calls `extpay.openPaymentPage()`, where the Stripe customer portal is offered; one-time buyers see neither Upgrade nor Manage. Keep &quot;Already paid?&quot; visible while `!paid`.
+   - A popup closes when the payment or trial page opens in a tab. Re-check `hasPro()` every time the popup or options page opens; use `onPaid` / `onTrialStarted` in the background if the extension should react immediately (e.g. update the badge).
+6. Replace `&quot;YOUR-EXTENSION-ID&quot;` with the real ID once the developer has it. The ID must be identical in every file.
+
+## Phase 5 — Verify and hand over
+
+1. Check: manifest is valid JSON; `ExtPay.js` is present in the build output at the path the manifest and `importScripts` use; the extension ID is set everywhere; no top-level `await` in classic scripts.
+2. Tell the developer how to test:
+   - Build, open `chrome://extensions`, enable Developer mode, &quot;Load unpacked&quot;. Open the service worker console: there must be no &quot;ExtPay setup error&quot;.
+   - Click Upgrade, buy the cheapest plan with a real card, confirm the paid features unlock, then refund the payment in the Stripe Dashboard (a full refund of a one-time purchase removes access; for subscriptions cancel in the customer portal).
+   - If a trial is offered: start it, confirm the email link, check the trial features, and check that they lock after the trial (temporarily set `TRIAL_DAYS` to 0 to see the locked state).
+3. Going live checklist: ship a store update; mention in the store listing and privacy policy that payments are processed by Stripe via ExtCharge (data processing agreement: https://extcharge.com/dpa.html).
+4. Finish with a short summary of every file you changed and why.
+</code></pre>
+      </details>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-line">
+    <div class="mx-auto max-w-5xl px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-muted">
+      <span class="font-mono">ext<span class="text-accent">charge</span></span>
+      <nav class="flex items-center gap-5">
+        <a href="/impressum.html" class="hover:text-ink transition-colors">Impressum</a>
+        <a href="/datenschutz.html" class="hover:text-ink transition-colors">Datenschutz</a>
+        <a href="/terms.html" class="hover:text-ink transition-colors">Terms</a>
+      </nav>
+      <span>Made and operated in Germany.</span>
+    </div>
+  </footer>
+
+  <script>
+    // Copy buttons for code blocks (optional enhancement).
+    document.querySelectorAll(".doc pre").forEach(pre => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "copy";
+      btn.textContent = "Copy";
+      btn.onclick = async () => {
+        await navigator.clipboard.writeText(pre.querySelector("code").innerText);
+        btn.textContent = "Copied";
+        setTimeout(() => (btn.textContent = "Copy"), 1500);
+      };
+      pre.append(btn);
+    });
+  </script>
+</body>
+</html>
