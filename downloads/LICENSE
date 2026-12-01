@@ -1,0 +1,7 @@
+ExtCharge client — a fork of ExtPay.js (https://github.com/Glench/ExtPay).
+
+Licensed under the GNU Lesser General Public License v3.0 (LGPL-3.0), the
+license of the upstream project: see COPYING.LESSER and COPYING.
+
+Upstream's intent, kept here: you may use this library in your extensions,
+whether they are closed- or open-source.

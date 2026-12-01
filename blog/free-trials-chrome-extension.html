@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free trials in Chrome extensions that users can't reset — ExtCharge</title>
+  <meta name="description" content="Why trials kept in extension storage reset, how to bind a trial to a confirmed email on the server, and where to decide the trial length in your code." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://extcharge.com/blog/free-trials-chrome-extension.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ExtCharge" />
+  <meta property="og:title" content="Free trials in Chrome extensions that users can't reset" />
+  <meta property="og:description" content="Why trials kept in extension storage reset, how to bind a trial to a confirmed email on the server, and where to decide the trial length in your code." />
+  <meta property="og:url" content="https://extcharge.com/blog/free-trials-chrome-extension.html" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Free trials in Chrome extensions that users can't reset",
+    "description": "Why trials kept in extension storage reset, how to bind a trial to a confirmed email on the server, and where to decide the trial length in your code.",
+    "datePublished": "2026-12-01",
+    "dateModified": "2026-12-01",
+    "inLanguage": "en",
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://extcharge.com/blog/free-trials-chrome-extension.html" },
+    "author": { "@type": "Organization", "name": "ExtCharge" },
+    "publisher": { "@type": "Organization", "name": "Solytics GmbH" }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: '#0b0f0e',
+            paper: '#fbfbf9',
+            accent: '#0f8a5f',
+            accentdk: '#0a6647',
+            muted: '#5b635f',
+            line: '#e6e7e2',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { -webkit-font-smoothing: antialiased; }
+    .label { letter-spacing: 0.08em; }
+  </style>
+</head>
+
+<body class="bg-paper text-ink font-sans antialiased">
+
+  <!-- Nav -->
+  <header class="border-b border-line">
+    <div class="mx-auto max-w-5xl px-6 h-16 flex items-center justify-between">
+      <a href="/" class="font-mono font-semibold text-lg tracking-tight">
+        ext<span class="text-accent">charge</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm">
+        <a href="/docs.html" class="text-muted hover:text-ink transition-colors">Docs</a>
+        <a href="/blog/" class="text-muted hover:text-ink transition-colors">Blog</a>
+        <a href="https://pay.extcharge.com/dashboard" class="text-muted hover:text-ink transition-colors">Sign in</a>
+        <a href="https://pay.extcharge.com/dashboard" class="bg-accent hover:bg-accentdk text-paper rounded-md px-3 py-1.5 transition-colors">Get started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-2xl px-6 py-16">
+    <p class="label font-mono text-xs uppercase text-muted">Blog</p>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight">Free trials in Chrome extensions that users can't reset</h1>
+    <p class="mt-3 text-muted">1 December 2026</p>
+
+    <article class="mt-10 text-[1.0625rem]">
+
+      <p class="mt-0 leading-relaxed">A free trial that restarts every time someone reinstalls the extension is not really a trial. It is a loophole, and it shows up later in your numbers. This article covers why trials kept in extension storage reset, how to tie a trial to a confirmed email on the server, how ExtCharge implements that, and where to decide the trial length.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Why storage-based trials reset</h2>
+      <p class="mt-5 leading-relaxed">The most common first version looks like this:</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">chrome.runtime.onInstalled.addListener(() =&gt; {
+  chrome.storage.local.set({ trialStart: Date.now() });
+});</code></pre>
+      <p class="mt-5 leading-relaxed">It works in testing and fails in production. The value lives in the browser profile, and users can remove it in several ways:</p>
+      <ul class="mt-5 list-disc pl-6 space-y-2 leading-relaxed">
+        <li>Clearing the extension's data or site data.</li>
+        <li>Removing and reinstalling the extension. Uninstalling deletes <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.storage.local</code>.</li>
+        <li>Switching to another Chrome profile, another browser or another computer.</li>
+        <li>Editing the stored value in DevTools, which takes a minute.</li>
+      </ul>
+      <p class="mt-5 leading-relaxed">Some users do this on purpose. Many more do it by accident, for example during a profile migration. Your trial clock then measures how long a user has kept the same browser profile, not how long they have used your product.</p>
+      <p class="mt-5 leading-relaxed"><code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">chrome.storage.sync</code> carries values between signed-in browsers, but it is still client data and it can still be cleared. It does not fix the problem.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Bind the trial to a confirmed email</h2>
+      <p class="mt-5 leading-relaxed">A trial that the server starts, tied to an email address the user has confirmed, moves the clock out of the browser. Each email gets one trial. A user with a second email can start another, so the limit is not perfect. The goal is to make abuse take effort, not to make it impossible. Confirmation also gives you a contact address, which a storage counter never does.</p>
+      <p class="mt-5 leading-relaxed">The trade-off is friction. Some users will not click the link, and some will read your confirmation mail as a sales message. Accept that cost on purpose and measure it.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">How ExtCharge implements it</h2>
+      <p class="mt-5 leading-relaxed">The trial flow has three parts. The extension calls <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">openTrialPage()</code>, which opens a hosted page where the user enters an email address. The service sends a confirmation link. When the user confirms it, the server sets <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">trialStartedAt</code> for that install. The extension reads the value with <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">getUser()</code>, and the background script can react to the start with an <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">onTrialStarted</code> listener.</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">// popup.js
+const extpay = ExtPay("your-extension-id");
+document.querySelector("#try").onclick = () =&gt; extpay.openTrialPage("7-day");</code></pre>
+      <p class="mt-5 leading-relaxed">The <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">"7-day"</code> argument only changes the heading of the hosted page, so it reads "Start your 7-day free trial". It does not set the length. The length is your code's decision, which is the next section.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">Decide the trial length in code</h2>
+      <p class="mt-5 leading-relaxed">The server records when the trial started. Your extension decides how long it lasts. One helper keeps that logic in one place:</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">const TRIAL_DAYS = 7;
+const DAY_MS = 86400e3;
+
+function trialDaysLeft(user) {
+  if (!user.trialStartedAt) return 0;
+  const end = new Date(user.trialStartedAt).getTime() + TRIAL_DAYS * DAY_MS;
+  return Math.max(0, Math.ceil((end - Date.now()) / DAY_MS));
+}</code></pre>
+      <p class="mt-5 leading-relaxed">The gate then uses it:</p>
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">const user = await extpay.getUser();
+if (user.paid || trialDaysLeft(user) &gt; 0) {
+  enablePro();
+} else {
+  showUpgrade();
+}</code></pre>
+      <p class="mt-5 leading-relaxed">Two notes. First, the expiry check runs in the extension, so a determined user can change it. What they cannot do with that change is start a second trial, because the start time is set on the server. If the length itself must be enforced by a server, you need an endpoint that answers the question, which is the DIY route described in our article on <a href="/blog/stripe-payments-chrome-extension.html" class="text-accent hover:text-accentdk underline underline-offset-2">accepting payments in a Chrome extension</a>. Second, wrapping the value in <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">new Date()</code> makes the arithmetic work whether it arrives as a Date or as a string.</p>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">What happens when the trial ends</h2>
+      <ul class="mt-5 list-disc pl-6 space-y-3 leading-relaxed">
+        <li><strong>Show the end date, not only the word "trial".</strong> Users who know when the trial ends are less surprised when it does.</li>
+        <li><strong>Warn before the end, once or twice, where the user already looks.</strong> A line in the popup is enough. A full-screen block in the last days reads as a trap.</li>
+        <li><strong>Keep the user's data.</strong> Do not delete or lock files, settings or history when the trial ends. Limit the premium features, not what the user already made.</li>
+        <li><strong>Make the upgrade one click.</strong> Call <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">openPaymentPage()</code>, optionally with a plan name, so the user lands where they can pay.</li>
+      </ul>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">UX tips for asking for an email</h2>
+      <ul class="mt-5 list-disc pl-6 space-y-3 leading-relaxed">
+        <li><strong>Ask at the moment of value.</strong> Show the email step when the user first tries a Pro feature, not on install.</li>
+        <li><strong>Say what the email is for.</strong> Confirmation, license recovery on another device, or marketing mail. Name only the uses you actually have.</li>
+        <li><strong>Tell the user what to do next.</strong> Say to check the inbox, and what to do if the link does not arrive within a few minutes.</li>
+        <li><strong>Do not require a card unless you need one.</strong> A trial that asks for a card up front is a different trade-off, with its own conversion behaviour. Test it separately instead of assuming the result.</li>
+        <li><strong>Measure by cohort.</strong> Track trial starts, expirations and conversions per week or per source. A trial with a lower conversion rate can still earn more if it brings in more starts. Compare revenue per trial start, not the conversion rate alone.</li>
+      </ul>
+
+      <h2 class="mt-12 text-xl font-semibold tracking-tight">The short version</h2>
+      <p class="mt-5 leading-relaxed">Keep the trial clock on the server and bind it to a confirmed email. Keep the length in one function in your extension. Accept the friction and measure it. The trade-off is never zero: a storage counter is free to build and easy to reset, and a server-side trial needs an email step and a backend. Choose the one that matches how much abuse you can tolerate.</p>
+      <p class="mt-5 leading-relaxed">ExtCharge does the server side with <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">openTrialPage()</code> and <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">trialStartedAt</code>. The full setup is in the <a href="https://extcharge.com/docs.html" class="text-accent hover:text-accentdk underline underline-offset-2">integration guide</a>.</p>
+
+    </article>
+
+    <div class="mt-14 rounded-lg border border-line p-6">
+      <p class="font-semibold">Add a server-side trial to your extension</p>
+      <p class="mt-2 text-muted leading-relaxed">Create an account, register your extension and add a plan. Trials start when a user confirms their email.</p>
+      <div class="mt-4 flex flex-wrap gap-3 text-sm">
+        <a href="https://pay.extcharge.com/dashboard" class="bg-accent hover:bg-accentdk text-paper rounded-md px-4 py-2 font-medium transition-colors">Create your account</a>
+        <a href="https://extcharge.com/docs.html" class="border border-line hover:border-ink rounded-md px-4 py-2 font-medium transition-colors">Read the integration guide</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-line">
+    <div class="mx-auto max-w-5xl px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-muted">
+      <span class="font-mono">ext<span class="text-accent">charge</span></span>
+      <nav class="flex items-center gap-5">
+        <a href="/impressum.html" class="hover:text-ink transition-colors">Impressum</a>
+        <a href="/datenschutz.html" class="hover:text-ink transition-colors">Datenschutz</a>
+        <a href="/terms.html" class="hover:text-ink transition-colors">Terms</a>
+      </nav>
+      <span>Made and operated in Germany.</span>
+    </div>
+  </footer>
+</body>
+</html>
