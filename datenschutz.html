@@ -141,7 +141,13 @@
           <li>Ihre E-Mail-Adresse (aus dem Login, Abschnitt 7),</li>
           <li>die ID Ihres verbundenen Stripe-Kontos (Abschnitt 8),</li>
           <li>Ihre angelegten Erweiterungen und Tarife (Name, Preis, Laufzeit),</li>
-          <li>Zeitstempel zu Anlage und Änderung dieser Daten.</li>
+          <li>Zeitstempel zu Anlage und Änderung dieser Daten,</li>
+          <li>die Quelle, über die Sie zur Anmeldung kamen (z. B. „hn“ für Hacker News), wenn der
+            Link sie als Parameter <code>ref</code> trägt oder Ihr Browser die verweisende Website
+            übermittelt. Wir werten sie nur als Zahl je Quelle aus, um zu sehen, welche Kanäle
+            wirken (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Bis zum Abschluss des Logins
+            liegt sie im Login-Cookie <code>__Host-ec_oidc</code> (Abschnitt 13); ein eigenes Cookie
+            setzen wir dafür nicht.</li>
         </ul>
         <p class="mt-3 text-muted">
           Wir verarbeiten diese Daten, um den Dienst nach unseren
@@ -269,7 +275,7 @@
         </p>
         <ul class="mt-2 text-muted list-disc pl-5 space-y-1">
           <li><code>__Host-ec_dev</code> — signiertes Sitzungs-Cookie für das Entwickler-Dashboard, gültig 7 Tage;</li>
-          <li><code>__Host-ec_oidc</code> — Zwischenspeicher für den Login über Launch Kit, gültig 10 Minuten;</li>
+          <li><code>__Host-ec_oidc</code> — Zwischenspeicher für den Login über Launch Kit und die Herkunftsquelle der Anmeldung, gültig 10 Minuten;</li>
           <li><code>__Host-ec_idt</code> — Anmeldenachweis (ID-Token) von Launch Kit, damit „Sign out“ auch dort abmeldet, gültig 7 Tage;</li>
           <li><code>__Host-ec_link</code> — Zufallswert, der das E-Mail-Formular gegen Anfragen von fremden Seiten schützt, gültig 24 Stunden.</li>
         </ul>
@@ -339,5 +345,6 @@
       <span>Made and operated in Germany.</span>
     </div>
   </footer>
+<script src="/ref.js" defer></script>
 </body>
 </html>

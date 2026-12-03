@@ -9,7 +9,7 @@ To add ExtCharge to an extension with an AI coding assistant, read and follow ht
 - [AI setup prompt](https://extcharge.com/ai-setup.txt): step-by-step instructions for coding assistants; asks the developer about pricing, then integrates
 - [Integration guide](https://extcharge.com/docs.html): manifest, background script, getUser, payment and trial pages, subscriptions, testing, migration
 - [Client download](https://extcharge.com/downloads/ExtPay.js): classic script; ES module at https://extcharge.com/downloads/ExtPay.esm.js; LGPL-3.0
-- [Dashboard](https://pay.extcharge.com/dashboard): sign up, connect Stripe, register extensions, add plans
+- [Dashboard](https://pay.extcharge.com/dashboard?ref=llms): sign up, connect Stripe, register extensions, add plans
 
 ## Guides
 
