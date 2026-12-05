@@ -8,5 +8,7 @@ Modifications by Solytics GmbH (2026-11):
   extcharge_user), so a key left by ExtPay.js is never sent to ExtCharge.
   The install date (extensionpay_installed_at) is kept.
 - Error messages name ExtCharge and link to https://extcharge.com/docs.html.
+- The built files and the exported function are named ExtCharge (2026-12).
+  The classic build keeps ExtPay as an alias of the same function.
 
 ExtCharge is an independent service and not affiliated with ExtensionPay.
