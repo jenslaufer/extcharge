@@ -1,6 +1,6 @@
 # ExtCharge
 
-> Hosted payments for browser extensions (Chrome MV3, also Firefox and Edge). Developers connect their own Stripe account and add subscriptions, one-time purchases and free trials with a small client library (API-compatible with ExtPay.js). 5% per transaction, no monthly fee. Operated by Solytics GmbH, Germany; servers in Frankfurt.
+> Hosted payments for browser extensions (Chrome MV3, also Firefox and Edge). Developers connect their own Stripe account and add subscriptions, one-time purchases and free trials with a small client library (LGPL-3.0, a fork of ExtPay.js 3.1.3 by Glen Chiacchieri with the same API). 5% per transaction, no monthly fee. Operated by Solytics GmbH, Germany; servers in Frankfurt.
 
 To add ExtCharge to an extension with an AI coding assistant, read and follow https://extcharge.com/ai-setup.txt.
 
@@ -8,7 +8,7 @@ To add ExtCharge to an extension with an AI coding assistant, read and follow ht
 
 - [AI setup prompt](https://extcharge.com/ai-setup.txt): step-by-step instructions for coding assistants; asks the developer about pricing, then integrates
 - [Integration guide](https://extcharge.com/docs.html): manifest, background script, getUser, payment and trial pages, subscriptions, testing, migration
-- [Client download](https://extcharge.com/downloads/ExtPay.js): classic script; ES module at https://extcharge.com/downloads/ExtPay.esm.js; LGPL-3.0
+- [Client download](https://extcharge.com/downloads/ExtCharge.js): classic script; ES module at https://extcharge.com/downloads/ExtCharge.esm.js; LGPL-3.0
 - [Dashboard](https://pay.extcharge.com/dashboard?ref=llms): sign up, connect Stripe, register extensions, add plans
 
 ## Guides

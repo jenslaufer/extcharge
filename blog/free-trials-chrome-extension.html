@@ -109,8 +109,8 @@
       <h2 class="mt-12 text-xl font-semibold tracking-tight">How ExtCharge implements it</h2>
       <p class="mt-5 leading-relaxed">The trial flow has three parts. The extension calls <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">openTrialPage()</code>, which opens a hosted page where the user enters an email address. The service sends a confirmation link. When the user confirms it, the server sets <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">trialStartedAt</code> for that install. The extension reads the value with <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">getUser()</code>, and the background script can react to the start with an <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">onTrialStarted</code> listener.</p>
       <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">// popup.js
-const extpay = ExtPay("your-extension-id");
-document.querySelector("#try").onclick = () =&gt; extpay.openTrialPage("7-day");</code></pre>
+const extcharge = ExtCharge("your-extension-id");
+document.querySelector("#try").onclick = () =&gt; extcharge.openTrialPage("7-day");</code></pre>
       <p class="mt-5 leading-relaxed">The <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">"7-day"</code> argument only changes the heading of the hosted page, so it reads "Start your 7-day free trial". It does not set the length. The length is your code's decision, which is the next section.</p>
 
       <h2 class="mt-12 text-xl font-semibold tracking-tight">Decide the trial length in code</h2>
@@ -124,7 +124,7 @@ function trialDaysLeft(user) {
   return Math.max(0, Math.ceil((end - Date.now()) / DAY_MS));
 }</code></pre>
       <p class="mt-5 leading-relaxed">The gate then uses it:</p>
-      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">const user = await extpay.getUser();
+      <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">const user = await extcharge.getUser();
 if (user.paid || trialDaysLeft(user) &gt; 0) {
   enablePro();
 } else {

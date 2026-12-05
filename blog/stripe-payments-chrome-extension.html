@@ -141,17 +141,17 @@
       <h2 class="mt-12 text-xl font-semibold tracking-tight">The hosted route</h2>
       <p class="mt-5 leading-relaxed">A hosted service takes over the backend parts. With ExtCharge you connect your own Stripe account through Stripe Connect (Standard), register your extension in the dashboard, and add your plans. Payments are direct charges on your Stripe account, and ExtCharge never holds the money. Webhooks, subscription states and the license check run in the service. The extension code stays short:</p>
       <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">// background.js
-importScripts("ExtPay.js");
-const extpay = ExtPay("your-extension-id");
-extpay.startBackground();</code></pre>
+importScripts("ExtCharge.js");
+const extcharge = ExtCharge("your-extension-id");
+extcharge.startBackground();</code></pre>
       <pre class="mt-5 overflow-x-auto rounded-lg bg-ink p-4 text-sm leading-relaxed text-paper"><code class="font-mono">// popup.js
-const extpay = ExtPay("your-extension-id");
+const extcharge = ExtCharge("your-extension-id");
 document.addEventListener("DOMContentLoaded", async () =&gt; {
-  const user = await extpay.getUser();
+  const user = await extcharge.getUser();
   if (user.paid) enablePro();
-  else document.querySelector("#upgrade").onclick = () =&gt; extpay.openPaymentPage();
+  else document.querySelector("#upgrade").onclick = () =&gt; extcharge.openPaymentPage();
 });</code></pre>
-      <p class="mt-5 leading-relaxed">The manifest needs the <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">storage</code> permission and a content script on <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">https://pay.extcharge.com/*</code> that loads <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">ExtPay.js</code>. The full manifest and the setup steps are in the <a href="https://extcharge.com/docs.html" class="text-accent hover:text-accentdk underline underline-offset-2">integration guide</a>.</p>
+      <p class="mt-5 leading-relaxed">The manifest needs the <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">storage</code> permission and a content script on <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">https://pay.extcharge.com/*</code> that loads <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">ExtCharge.js</code>. The full manifest and the setup steps are in the <a href="https://extcharge.com/docs.html" class="text-accent hover:text-accentdk underline underline-offset-2">integration guide</a>.</p>
       <p class="mt-5 leading-relaxed">Two details matter. The background script must call <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">startBackground()</code>, because that is where the paid and trial signals arrive. And the content script on the payment domain is what tells the extension that a payment succeeded, so it is required for <code class="font-mono text-[0.9em] bg-line px-1 py-0.5 rounded">onPaid</code>.</p>
 
       <h2 class="mt-12 text-xl font-semibold tracking-tight">Trade-offs</h2>

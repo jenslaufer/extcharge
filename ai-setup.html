@@ -140,9 +140,9 @@ You are an AI coding assistant (Claude Code, Cursor, Copilot, Windsurf, or simil
 - Plans: subscription (monthly, quarterly, yearly) or one-time purchase. Currencies: USD, EUR, GBP, CHF, CAD, AUD.
 - Free trials: started on a hosted page and bound to a confirmed email address on the server, so clearing storage or reinstalling does not reset them. The extension decides how long a trial lasts.
 - Dashboard: https://pay.extcharge.com/dashboard?ref=ai-setup (sign up, connect Stripe, register the extension, add plans).
-- Client library: a single file, LGPL-3.0, API-compatible with ExtPay.js 3.1.3. Not on npm. Downloads:
-  - https://extcharge.com/downloads/ExtPay.js — classic script, for `importScripts` and `&lt;script&gt;` tags.
-  - https://extcharge.com/downloads/ExtPay.esm.js — self-contained ES module, for `&quot;type&quot;: &quot;module&quot;` service workers and bundlers: `import ExtPay from &quot;./ExtPay.esm.js&quot;`.
+- Client library: a single file, LGPL-3.0, a fork of ExtPay.js 3.1.3 by Glen Chiacchieri with the same API. Not on npm. Downloads:
+  - https://extcharge.com/downloads/ExtCharge.js — classic script, for `importScripts` and `&lt;script&gt;` tags.
+  - https://extcharge.com/downloads/ExtCharge.esm.js — self-contained ES module, for `&quot;type&quot;: &quot;module&quot;` service workers and bundlers: `import ExtCharge from &quot;./ExtCharge.esm.js&quot;`.
 - Full guide: https://extcharge.com/docs.html
 - There is no test mode. Payments are always real; test with a cheap plan and refund it in Stripe.
 - Do not claim anything else about ExtCharge. If something is not covered here or in the guide, say so.
@@ -183,28 +183,28 @@ While waiting, you may continue with Phase 4 using the placeholder `&quot;YOUR-E
 Make the smallest changes that fit the existing code style. Keep the existing formatting of `manifest.json` and other files. Do not refactor unrelated code.
 
 1. Add the client file next to the scripts that load it (usually the background script&#x27;s folder), inside the part of the project that is copied unchanged into the build (see Phase 1):
-   - Classic service worker or plain `&lt;script&gt;` pages: download `ExtPay.js`.
-   - `&quot;type&quot;: &quot;module&quot;` service worker or a bundler: download `ExtPay.esm.js` and import it.
-   - Download with `curl -fsSL -o &lt;path&gt;/ExtPay.js https://extcharge.com/downloads/ExtPay.js` (or the `.esm.js` URL). Never load it from the network at runtime: extensions must ship their code.
-   - The library is LGPL-3.0: also download `NOTICE`, `LICENSE`, `COPYING.LESSER` and `COPYING` from https://extcharge.com/downloads/ into a folder `licenses/extcharge/` (keep the file names) so the license ships with the extension. The library source is published at https://extcharge.com/downloads/ExtPay.src.js; nothing else is needed.
+   - Classic service worker or plain `&lt;script&gt;` pages: download `ExtCharge.js`.
+   - `&quot;type&quot;: &quot;module&quot;` service worker or a bundler: download `ExtCharge.esm.js` and import it.
+   - Download with `curl -fsSL -o &lt;path&gt;/ExtCharge.js https://extcharge.com/downloads/ExtCharge.js` (or the `.esm.js` URL). Never load it from the network at runtime: extensions must ship their code.
+   - The library is LGPL-3.0: also download `NOTICE`, `LICENSE`, `COPYING.LESSER` and `COPYING` from https://extcharge.com/downloads/ into a folder `licenses/extcharge/` (keep the file names) so the license ships with the extension. The library source is published at https://extcharge.com/downloads/ExtCharge.src.js; nothing else is needed.
    - If the background is a module but the content script needs the classic file, ship both files.
 2. Manifest:
    - Add `&quot;storage&quot;` to `permissions` if missing.
-   - Add a content script that loads the classic `ExtPay.js` on the payment pages, running at document start:
-     `{ &quot;matches&quot;: [&quot;https://pay.extcharge.com/*&quot;], &quot;js&quot;: [&quot;ExtPay.js&quot;], &quot;run_at&quot;: &quot;document_start&quot; }`
-     The path is relative to the manifest (e.g. `&quot;src/ExtPay.js&quot;` if the file lives in `src/`). Use the classic file here even if the background uses the ES module.
+   - Add a content script that loads the classic `ExtCharge.js` on the payment pages, running at document start:
+     `{ &quot;matches&quot;: [&quot;https://pay.extcharge.com/*&quot;], &quot;js&quot;: [&quot;ExtCharge.js&quot;], &quot;run_at&quot;: &quot;document_start&quot; }`
+     The path is relative to the manifest (e.g. `&quot;src/ExtCharge.js&quot;` if the file lives in `src/`). Use the classic file here even if the background uses the ES module.
    - If the manifest has a `content_security_policy` (usually `extension_pages`, which also covers the service worker) that restricts `connect-src`, add `https://pay.extcharge.com`.
    - No extra `host_permissions` are needed.
 3. Background: it must start the client created in the shared file from step 4 (never create a second client):
-   - Classic MV3 service worker: `importScripts(&quot;ExtPay.js&quot;, &quot;pro.js&quot;);` at the top, then `extpay.startBackground();`.
-   - Module service worker: `import { extpay } from &quot;./pro.js&quot;;` then `extpay.startBackground();`.
+   - Classic MV3 service worker: `importScripts(&quot;ExtCharge.js&quot;, &quot;pro.js&quot;);` at the top, then `extcharge.startBackground();`.
+   - Module service worker: `import { extcharge } from &quot;./pro.js&quot;;` then `extcharge.startBackground();`.
    - `startBackground()` must run at the top level of the background, on every start of the worker.
-   - Refresh the cached access state when it changes: `extpay.onPaid.addListener(() =&gt; getAccess());` and `extpay.onTrialStarted.addListener(() =&gt; getAccess());` (import or load `getAccess` from the shared file). Add other reactions there if wanted (e.g. update the badge).
+   - Refresh the cached access state when it changes: `extcharge.onPaid.addListener(() =&gt; getAccess());` and `extcharge.onTrialStarted.addListener(() =&gt; getAccess());` (import or load `getAccess` from the shared file). Add other reactions there if wanted (e.g. update the badge).
 4. One shared access check. Create the client ONCE in a small shared file next to the client file and reuse it everywhere:
    - Module contexts (module service worker, `&lt;script type=&quot;module&quot;&gt;` pages): a file like `pro.js`:
      ```js
-     import ExtPay from &quot;./ExtPay.esm.js&quot;;
-     export const extpay = ExtPay(&quot;YOUR-EXTENSION-ID&quot;);
+     import ExtCharge from &quot;./ExtCharge.esm.js&quot;;
+     export const extcharge = ExtCharge(&quot;YOUR-EXTENSION-ID&quot;);
      const TRIAL_DAYS = &lt;from Phase 2, or 0&gt;;
 
      // Access state for gating and for choosing buttons.
@@ -213,7 +213,7 @@ Make the smallest changes that fit the existing code style. Keep the existing fo
        const { accessCache } = await chrome.storage.local.get(&quot;accessCache&quot;);
        if (accessCache &amp;&amp; Date.now() - accessCache.at &lt; maxAgeMs) return accessCache;
        try {
-         const user = await extpay.getUser();
+         const user = await extcharge.getUser();
          const trialActive = TRIAL_DAYS &gt; 0 &amp;&amp; !!user.trialStartedAt &amp;&amp;
            Date.now() - new Date(user.trialStartedAt).getTime() &lt; TRIAL_DAYS * 86400000;
          const access = {
@@ -233,7 +233,7 @@ Make the smallest changes that fit the existing code style. Keep the existing fo
      }
      export async function hasPro(maxAgeMs = 0) { return (await getAccess(maxAgeMs)).pro; }
      ```
-   - Classic contexts (classic service worker, plain `&lt;script&gt;` pages): the same code without `import`/`export` (`const extpay = ExtPay(&quot;YOUR-EXTENSION-ID&quot;);` at the top), in a file loaded after `ExtPay.js` (`importScripts(&quot;ExtPay.js&quot;, &quot;pro.js&quot;)` in the worker; two `&lt;script&gt;` tags in pages, `ExtPay.js` first). Load it once per context; never declare `extpay` anywhere else.
+   - Classic contexts (classic service worker, plain `&lt;script&gt;` pages): the same code without `import`/`export` (`const extcharge = ExtCharge(&quot;YOUR-EXTENSION-ID&quot;);` at the top), in a file loaded after `ExtCharge.js` (`importScripts(&quot;ExtCharge.js&quot;, &quot;pro.js&quot;)` in the worker; two `&lt;script&gt;` tags in pages, `ExtCharge.js` first). Load it once per context; never declare `extcharge` anywhere else.
    - `getUser()` asks the server and throws when offline; never call it without the fallback above.
    - `user.paid` is true for an active subscription or a one-time purchase; it is false when a subscription is past due or canceled and its paid period ended.
    - Call it inside async functions or after `DOMContentLoaded`, never with top-level `await` in a classic script.
@@ -249,19 +249,19 @@ Make the smallest changes that fit the existing code style. Keep the existing fo
    - Gate paid actions where they run: if a paid action is executed in the background (e.g. via a message), check `hasPro()` there too, and answer free users with something like `{ ok: false, reason: &quot;upgrade&quot; }` so the UI can show the upgrade hint or call `openPaymentPage()`.
    - Gating in the extension is a convenience, not security: anything shipped in an extension can be modified by its user. Keep valuable server-side work (if any) behind your own server checks.
 5. Upgrade and trial entry points (from Phase 2):
-   - Upgrade: `extpay.openPaymentPage()` shows all plans; `extpay.openPaymentPage(&quot;yearly&quot;)` goes straight to one plan (use the exact plan name).
-   - Trial: `extpay.openTrialPage(&quot;&lt;N&gt;-day&quot;)` — the text only changes the page heading.
-   - &quot;Already paid?&quot; link: `extpay.openLoginPage()` for users on another device or browser.
-   - Optional price display: `const plans = await extpay.getPlans();` → `{ nickname, unitAmountCents, currency, interval, intervalCount }`. `currency` is a lowercase ISO code (`&quot;eur&quot;`), `interval` is `&quot;month&quot;`, `&quot;year&quot;` or `&quot;once&quot;`, and quarterly plans come back as `interval: &quot;month&quot;`, `intervalCount: 3`. Format with `new Intl.NumberFormat(undefined, { style: &quot;currency&quot;, currency: p.currency.toUpperCase() }).format(p.unitAmountCents / 100)`.
-   - Choose entry points from `getAccess()`: Upgrade while `!paid` (also during a trial); the trial button only while `!paid &amp;&amp; !trialUsed` (a trial can be started once per email); &quot;Manage subscription&quot; only when `subscription` is true — it calls `extpay.openPaymentPage()`, where the Stripe customer portal is offered; one-time buyers see neither Upgrade nor Manage. Keep &quot;Already paid?&quot; visible while `!paid`.
+   - Upgrade: `extcharge.openPaymentPage()` shows all plans; `extcharge.openPaymentPage(&quot;yearly&quot;)` goes straight to one plan (use the exact plan name).
+   - Trial: `extcharge.openTrialPage(&quot;&lt;N&gt;-day&quot;)` — the text only changes the page heading.
+   - &quot;Already paid?&quot; link: `extcharge.openLoginPage()` for users on another device or browser.
+   - Optional price display: `const plans = await extcharge.getPlans();` → `{ nickname, unitAmountCents, currency, interval, intervalCount }`. `currency` is a lowercase ISO code (`&quot;eur&quot;`), `interval` is `&quot;month&quot;`, `&quot;year&quot;` or `&quot;once&quot;`, and quarterly plans come back as `interval: &quot;month&quot;`, `intervalCount: 3`. Format with `new Intl.NumberFormat(undefined, { style: &quot;currency&quot;, currency: p.currency.toUpperCase() }).format(p.unitAmountCents / 100)`.
+   - Choose entry points from `getAccess()`: Upgrade while `!paid` (also during a trial); the trial button only while `!paid &amp;&amp; !trialUsed` (a trial can be started once per email); &quot;Manage subscription&quot; only when `subscription` is true — it calls `extcharge.openPaymentPage()`, where the Stripe customer portal is offered; one-time buyers see neither Upgrade nor Manage. Keep &quot;Already paid?&quot; visible while `!paid`.
    - A popup closes when the payment or trial page opens in a tab. Re-check `hasPro()` every time the popup or options page opens; use `onPaid` / `onTrialStarted` in the background if the extension should react immediately (e.g. update the badge).
 6. Replace `&quot;YOUR-EXTENSION-ID&quot;` with the real ID once the developer has it. The ID must be identical in every file.
 
 ## Phase 5 — Verify and hand over
 
-1. Check: manifest is valid JSON; `ExtPay.js` is present in the build output at the path the manifest and `importScripts` use; the extension ID is set everywhere; no top-level `await` in classic scripts.
+1. Check: manifest is valid JSON; `ExtCharge.js` is present in the build output at the path the manifest and `importScripts` use; the extension ID is set everywhere; no top-level `await` in classic scripts.
 2. Tell the developer how to test:
-   - Build, open `chrome://extensions`, enable Developer mode, &quot;Load unpacked&quot;. Open the service worker console: there must be no &quot;ExtPay setup error&quot;.
+   - Build, open `chrome://extensions`, enable Developer mode, &quot;Load unpacked&quot;. Open the service worker console: there must be no &quot;ExtCharge setup error&quot;.
    - Click Upgrade, buy the cheapest plan with a real card, confirm the paid features unlock, then refund the payment in the Stripe Dashboard (a full refund of a one-time purchase removes access; for subscriptions cancel in the customer portal).
    - If a trial is offered: start it, confirm the email link, check the trial features, and check that they lock after the trial (temporarily set `TRIAL_DAYS` to 0 to see the locked state).
 3. Going live checklist: ship a store update; mention in the store listing and privacy policy that payments are processed by Stripe via ExtCharge (data processing agreement: https://extcharge.com/dpa.html).

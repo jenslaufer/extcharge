@@ -132,9 +132,9 @@
         <h2 class="text-xl font-semibold tracking-tight">Quick start</h2>
         <ol class="mt-4 list-decimal pl-5 space-y-2">
           <li>Sign up in the <a href="https://pay.extcharge.com/dashboard">dashboard</a>, connect Stripe, register your extension and add a plan.</li>
-          <li>Download <code>ExtPay.js</code> and put it next to <code>background.js</code>.</li>
+          <li>Download <code>ExtCharge.js</code> and put it next to <code>background.js</code>.</li>
           <li>Add the <code>storage</code> permission and the ExtCharge content script to <code>manifest.json</code>.</li>
-          <li>Call <code>ExtPay("your-extension-id").startBackground()</code> in your background script.</li>
+          <li>Call <code>ExtCharge("your-extension-id").startBackground()</code> in your background script.</li>
           <li>Check <code>user.paid</code> with <code>getUser()</code> and call <code>openPaymentPage()</code> from your upgrade button.</li>
         </ol>
       </section>
@@ -146,7 +146,7 @@
         <ol class="mt-4 list-decimal pl-5 space-y-2">
           <li><strong>Create an account</strong> and confirm your email address.</li>
           <li><strong>Connect Stripe.</strong> You sign in to your own Stripe account (Stripe Connect, Standard account). ExtCharge never holds your money.</li>
-          <li><strong>Register your extension.</strong> You get an extension ID such as <code>my-extension-3fa9c1</code>. Your code passes it to <code>ExtPay()</code>.</li>
+          <li><strong>Register your extension.</strong> You get an extension ID such as <code>my-extension-3fa9c1</code>. Your code passes it to <code>ExtCharge()</code>.</li>
           <li><strong>Add a plan.</strong> Each plan has a name (its nickname), a price, a currency (USD, EUR, GBP, CHF, CAD or AUD) and a billing period: monthly, quarterly, yearly or one-time.</li>
         </ol>
       </section>
@@ -154,11 +154,11 @@
       <!-- 3 -->
       <section id="download" class="mt-16">
         <h2 class="text-xl font-semibold tracking-tight">Download the client</h2>
-        <p class="mt-4">The client is a single file, <code>ExtPay.js</code> (a plain script build for <code>importScripts</code> and <code>&lt;script&gt;</code> tags). It is not on npm yet; download it and ship it inside your extension.</p>
+        <p class="mt-4">The client is a single file, <code>ExtCharge.js</code> (a plain script build for <code>importScripts</code> and <code>&lt;script&gt;</code> tags). It is not on npm yet; download it and ship it inside your extension.</p>
         <ul class="mt-4 list-disc pl-5 space-y-2">
-          <li><a href="https://extcharge.com/downloads/ExtPay.js">ExtPay.js</a> — the file you ship</li>
-          <li><a href="https://extcharge.com/downloads/ExtPay.esm.js">ExtPay.esm.js</a> — the same client as a self-contained ES module, for <code>"type": "module"</code> service workers: <code>import ExtPay from "./ExtPay.esm.js"</code>. The payment-page content script still uses <code>ExtPay.js</code>.</li>
-          <li><a href="https://extcharge.com/downloads/ExtPay.src.js">ExtPay.src.js</a> — readable source</li>
+          <li><a href="https://extcharge.com/downloads/ExtCharge.js">ExtCharge.js</a> — the file you ship</li>
+          <li><a href="https://extcharge.com/downloads/ExtCharge.esm.js">ExtCharge.esm.js</a> — the same client as a self-contained ES module, for <code>"type": "module"</code> service workers: <code>import ExtCharge from "./ExtCharge.esm.js"</code>. The payment-page content script still uses <code>ExtCharge.js</code>.</li>
+          <li><a href="https://extcharge.com/downloads/ExtCharge.src.js">ExtCharge.src.js</a> — readable source</li>
           <li><a href="https://extcharge.com/downloads/NOTICE">NOTICE</a> — license and attribution</li>
         </ul>
         <p class="mt-4">The client is licensed under LGPL-3.0. It is a fork of ExtPay.js 3.1.3 by Glen Chiacchieri and keeps its API.</p>
@@ -166,7 +166,7 @@
 <pre><code>my-extension/
   manifest.json
   background.js
-  ExtPay.js
+  ExtCharge.js
   popup.html
   popup.js</code></pre>
       </section>
@@ -181,7 +181,7 @@
   "permissions": ["storage"],
   "content_scripts": [{
     "matches": ["https://pay.extcharge.com/*"],
-    "js": ["ExtPay.js"],
+    "js": ["ExtCharge.js"],
     "run_at": "document_start"
   }]
 }</code></pre>
@@ -208,21 +208,21 @@
         <h2 class="text-xl font-semibold tracking-tight">Background script</h2>
         <p class="mt-4">Load the client and call <code>startBackground()</code> once. It must run in the background script; it receives the "paid" and "trial started" signals.</p>
 <pre><code><span class="c">// background.js</span>
-importScripts("ExtPay.js");
+importScripts("ExtCharge.js");
 
-const extpay = ExtPay("your-extension-id");
-extpay.startBackground();
+const extcharge = ExtCharge("your-extension-id");
+extcharge.startBackground();
 
-extpay.onPaid.addListener(user =&gt; {
+extcharge.onPaid.addListener(user =&gt; {
   <span class="c">// The user just paid. Unlock features, show a thank-you page, etc.</span>
   console.log("Paid:", user.plan &amp;&amp; user.plan.nickname);
 });
 
-extpay.onTrialStarted.addListener(user =&gt; {
+extcharge.onTrialStarted.addListener(user =&gt; {
   <span class="c">// The user confirmed their email for a free trial.</span>
   console.log("Trial started at", user.trialStartedAt);
 });</code></pre>
-        <p class="mt-4"><strong>Firefox:</strong> Firefox runs the background as an event page, where <code>importScripts</code> does not exist. In the Firefox build, list the files in <code>manifest.json</code> instead, <code>"background": { "scripts": ["ExtPay.js", "background.js"] }</code>, and drop the <code>importScripts</code> line.</p>
+        <p class="mt-4"><strong>Firefox:</strong> Firefox runs the background as an event page, where <code>importScripts</code> does not exist. In the Firefox build, list the files in <code>manifest.json</code> instead, <code>"background": { "scripts": ["ExtCharge.js", "background.js"] }</code>, and drop the <code>importScripts</code> line.</p>
         <p class="mt-4">Register both listeners in the background script. The payment flow behind <code>onPaid</code>:</p>
         <ol class="mt-4 list-decimal pl-5 space-y-2">
           <li>The user clicks your upgrade button; <code>openPaymentPage()</code> opens the hosted page with your plans; the user pays in Stripe Checkout on your Stripe account.</li>
@@ -237,17 +237,17 @@ extpay.onTrialStarted.addListener(user =&gt; {
         <p class="mt-4"><code>getUser()</code> works in the popup, options page, content scripts and background. In an HTML page, load the client before your script:</p>
 <pre><code>&lt;!-- popup.html --&gt;
 &lt;button id="upgrade"&gt;Upgrade&lt;/button&gt;
-&lt;script src="ExtPay.js"&gt;&lt;/script&gt;
+&lt;script src="ExtCharge.js"&gt;&lt;/script&gt;
 &lt;script src="popup.js"&gt;&lt;/script&gt;</code></pre>
 <pre><code><span class="c">// popup.js</span>
-const extpay = ExtPay("your-extension-id");
+const extcharge = ExtCharge("your-extension-id");
 
 document.addEventListener("DOMContentLoaded", async () =&gt; {
-  const user = await extpay.getUser();
+  const user = await extcharge.getUser();
   if (user.paid) {
     enablePro();
   } else {
-    document.querySelector("#upgrade").onclick = () =&gt; extpay.openPaymentPage();
+    document.querySelector("#upgrade").onclick = () =&gt; extcharge.openPaymentPage();
   }
 });</code></pre>
         <p class="mt-4"><code>paid</code> is true for an active subscription or a one-time purchase. For subscriptions it turns false when a payment fails (<code>past_due</code>) and once a canceled subscription's paid period has ended.</p>
@@ -273,10 +273,10 @@ document.addEventListener("DOMContentLoaded", async () =&gt; {
       <section id="payment-page" class="mt-16">
         <h2 class="text-xl font-semibold tracking-tight">Open the payment page</h2>
         <p class="mt-4"><code>openPaymentPage()</code> opens the hosted plan page in a new tab. It lists your plans; the user picks one and pays in Stripe Checkout.</p>
-<pre><code>extpay.openPaymentPage();          <span class="c">// all plans</span>
-extpay.openPaymentPage("Pro yearly"); <span class="c">// straight to Checkout for this plan nickname</span></code></pre>
+<pre><code>extcharge.openPaymentPage();          <span class="c">// all plans</span>
+extcharge.openPaymentPage("Pro yearly"); <span class="c">// straight to Checkout for this plan nickname</span></code></pre>
         <p class="mt-4">To show prices in your own UI, read the plans with <code>getPlans()</code> and pass the chosen nickname on:</p>
-<pre><code>const plans = await extpay.getPlans();
+<pre><code>const plans = await extcharge.getPlans();
 
 for (const plan of plans) {
   const price = (plan.unitAmountCents / 100).toFixed(2) + " " + plan.currency.toUpperCase();
@@ -286,7 +286,7 @@ for (const plan of plans) {
 
   const button = document.createElement("button");
   button.textContent = `${plan.nickname}: ${price}, ${period}`;
-  button.onclick = () =&gt; extpay.openPaymentPage(plan.nickname);
+  button.onclick = () =&gt; extcharge.openPaymentPage(plan.nickname);
   document.querySelector("#plans").append(button);
 }</code></pre>
         <p class="mt-4">A quarterly plan comes back as <code>interval: "month"</code> with <code>intervalCount: 3</code>.</p>
@@ -296,10 +296,10 @@ for (const plan of plans) {
       <section id="trials" class="mt-16">
         <h2 class="text-xl font-semibold tracking-tight">Free trials</h2>
         <p class="mt-4"><code>openTrialPage()</code> opens a hosted page where the user enters an email address. Once they confirm the link in their inbox, ExtCharge sets <code>trialStartedAt</code> and <code>onTrialStarted</code> fires.</p>
-<pre><code>extpay.openTrialPage("7-day"); <span class="c">// heading: "Start your 7-day free trial"</span></code></pre>
+<pre><code>extcharge.openTrialPage("7-day"); <span class="c">// heading: "Start your 7-day free trial"</span></code></pre>
         <p class="mt-4">The argument only changes the heading. Your extension decides how long the trial lasts:</p>
 <pre><code>const TRIAL_DAYS = 7;
-const user = await extpay.getUser();
+const user = await extcharge.getUser();
 const inTrial = user.trialStartedAt &amp;&amp;
   (Date.now() - user.trialStartedAt) &lt; TRIAL_DAYS * 86400e3;
 
@@ -313,7 +313,7 @@ if (user.paid || inTrial) {
       <section id="other-devices" class="mt-16">
         <h2 class="text-xl font-semibold tracking-tight">Users on another device</h2>
         <p class="mt-4">A purchase belongs to the install it was made on. When a customer installs your extension in another browser or on another device, offer a "Log in" link:</p>
-<pre><code>document.querySelector("#login").onclick = () =&gt; extpay.openLoginPage();</code></pre>
+<pre><code>document.querySelector("#login").onclick = () =&gt; extcharge.openLoginPage();</code></pre>
         <p class="mt-4">The hosted page asks for the email the user confirmed or paid with. After the user confirms it, the purchase follows them to the new install.</p>
       </section>
 
@@ -341,7 +341,7 @@ if (user.paid || inTrial) {
         <h2 class="text-xl font-semibold tracking-tight">Testing</h2>
         <ol class="mt-4 list-decimal pl-5 space-y-2">
           <li>Load your extension unpacked (<code>chrome://extensions</code>, developer mode, "Load unpacked").</li>
-          <li>Register it in the dashboard and paste your extension ID into <code>ExtPay("…")</code>.</li>
+          <li>Register it in the dashboard and paste your extension ID into <code>ExtCharge("…")</code>.</li>
           <li>Unpacked installs get development keys.</li>
         </ol>
         <p class="mt-4"><strong>Payments always run in live mode.</strong> There is no ExtCharge test mode. To test the full flow:</p>
@@ -356,7 +356,7 @@ if (user.paid || inTrial) {
       <section id="going-live" class="mt-16">
         <h2 class="text-xl font-semibold tracking-tight">Going live checklist</h2>
         <ul class="mt-4 space-y-3">
-          <li class="flex gap-3"><span class="font-mono text-muted" aria-hidden="true">[ ]</span><span>Your extension ID in <code>ExtPay("…")</code> matches the dashboard.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-muted" aria-hidden="true">[ ]</span><span>Your extension ID in <code>ExtCharge("…")</code> matches the dashboard.</span></li>
           <li class="flex gap-3"><span class="font-mono text-muted" aria-hidden="true">[ ]</span><span><code>manifest.json</code> has the <code>storage</code> permission and the content script for <code>https://pay.extcharge.com/*</code>; a custom CSP allows <code>connect-src https://pay.extcharge.com</code>.</span></li>
           <li class="flex gap-3"><span class="font-mono text-muted" aria-hidden="true">[ ]</span><span>Your real plans are in the dashboard; remove the test plan if you no longer need it.</span></li>
           <li class="flex gap-3"><span class="font-mono text-muted" aria-hidden="true">[ ]</span><span>Your privacy policy names ExtCharge (Solytics GmbH, servers in Frankfurt, Germany) and Stripe as processors of payment data. Transactional emails go out via Amazon SES (USA).</span></li>
@@ -370,8 +370,8 @@ if (user.paid || inTrial) {
         <h2 class="text-xl font-semibold tracking-tight">Migrating from ExtPay.js</h2>
         <p class="mt-4">ExtPay.js / ExtensionPay is a good open-source project, and the ExtCharge client keeps the ExtPay.js 3.1.3 API, so your existing calls keep working. The code change:</p>
         <ol class="mt-4 list-decimal pl-5 space-y-2">
-          <li>Replace <code>ExtPay.js</code> with the <a href="#download">ExtCharge file</a>.</li>
-          <li>Use your new ExtCharge extension ID in <code>ExtPay("…")</code>.</li>
+          <li>Replace <code>ExtPay.js</code> with <a href="#download"><code>ExtCharge.js</code></a>, and use the new file name in <code>manifest.json</code>, <code>importScripts</code> and <code>&lt;script&gt;</code> tags.</li>
+          <li>Use your new ExtCharge extension ID. Your existing <code>ExtPay("…")</code> calls keep working: <code>ExtCharge.js</code> defines that name as an alias of <code>ExtCharge("…")</code>.</li>
           <li>Change the content script match (and CSP <code>connect-src</code>) from <code>extensionpay.com</code> to <code>https://pay.extcharge.com/*</code>.</li>
           <li>Ship a store update.</li>
         </ol>
@@ -385,7 +385,7 @@ if (user.paid || inTrial) {
           <table>
             <thead><tr><th>Call</th><th>Returns</th><th>Use</th></tr></thead>
             <tbody>
-              <tr><td><code>ExtPay(extensionId)</code></td><td>client</td><td>Create the client with the ID from the dashboard.</td></tr>
+              <tr><td><code>ExtCharge(extensionId)</code></td><td>client</td><td>Create the client with the ID from the dashboard.</td></tr>
               <tr><td><code>startBackground()</code></td><td>—</td><td>Background script only. Required once.</td></tr>
               <tr><td><code>getUser()</code></td><td>Promise&lt;User&gt;</td><td>Paid, trial and subscription state. See <a href="#check-paid">fields</a>.</td></tr>
               <tr><td><code>getPlans()</code></td><td>Promise&lt;Plan[]&gt;</td><td>Your plans: <code>unitAmountCents</code>, <code>currency</code>, <code>nickname</code>, <code>interval</code>, <code>intervalCount</code>.</td></tr>
