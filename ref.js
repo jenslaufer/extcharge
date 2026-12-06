@@ -1,12 +1,14 @@
 // Signup source: carries ?ref= (or the referring site) to the dashboard links,
-// so pay.extcharge.com can count sign-ups per channel. Stores nothing.
+// so pay.extcharge.com can count sign-ups per channel. Also counts this page view
+// (path and source only) at pay.extcharge.com/hit. Stores nothing in the browser.
 (function () {
   var REFERRERS = [
     [/(^|\.)news\.ycombinator\.com$/, "hn"], [/(^|\.)reddit\.com$/, "reddit"],
     [/(^|\.)chatgpt\.com$|(^|\.)openai\.com$/, "chatgpt"], [/(^|\.)claude\.ai$/, "claude"],
     [/(^|\.)perplexity\.ai$/, "perplexity"], [/(^|\.)github\.com$/, "github"],
     [/(^|\.)dev\.to$/, "devto"], [/(^|\.)google\./, "google"], [/(^|\.)bing\.com$/, "bing"],
-    [/(^|\.)duckduckgo\.com$/, "duckduckgo"]
+    [/(^|\.)duckduckgo\.com$/, "duckduckgo"],
+    [/(^|\.)producthunt\.com$/, "producthunt"], [/(^|\.)x\.com$|(^|\.)twitter\.com$|^t\.co$/, "x"]
   ];
   function fromReferrer() {
     try {
@@ -18,6 +20,11 @@
   }
   var ref = (new URLSearchParams(location.search).get("ref") || "").toLowerCase();
   if (!/^[a-z0-9-]{1,32}$/.test(ref)) ref = fromReferrer();
+  if (/(^|\.)extcharge\.com$/.test(location.hostname) && navigator.sendBeacon) {
+    navigator.sendBeacon("https://pay.extcharge.com/hit",
+                         JSON.stringify({ p: location.pathname.slice(0, 100),
+                                         s: ref || (/^https:\/\/([a-z]+\.)?extcharge\.com\//.test(document.referrer) ? "internal" : "") }));
+  }
   if (!ref) return;
   document.querySelectorAll("a[href]").forEach(function (a) {
     if (a.getAttribute("href").charAt(0) === "#") return; // in-page jump: keep it a scroll
