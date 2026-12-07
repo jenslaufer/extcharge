@@ -70,7 +70,8 @@
             accent: '#0f8a5f',
             accentdk: '#0a6647',
             muted: '#5b635f',
-            line: '#e6e7e2',
+            line: '#dcded7',
+            mist: '#eef1ec',
           },
         },
       },
@@ -104,10 +105,10 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-5xl px-6">
+  <main>
 
     <!-- Hero -->
-    <section class="pt-24 pb-16 max-w-3xl">
+    <section class="pt-24 pb-20"><div class="mx-auto max-w-5xl px-6"><div class="max-w-3xl">
       <p class="label font-mono text-xs uppercase text-accent mb-5">Hosted payments for browser extensions</p>
       <h1 class="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08]">
         Charge for your extension.
@@ -132,52 +133,52 @@
         </a>
         <span class="text-sm text-muted">Free sign-up. You pay 5% only when a customer pays you.</span>
       </div>
-    </section>
+    </div></div></section>
 
     <!-- What you get -->
-    <section class="py-16 border-t border-line">
-      <h2 class="font-mono text-xs uppercase label text-muted mb-8">The whole billing stack, handled</h2>
-      <ul class="grid sm:grid-cols-2 gap-x-10 gap-y-3 max-w-3xl text-[17px]">
-        <li class="flex gap-3"><span class="text-accent">&check;</span>Subscriptions: monthly, quarterly or yearly</li>
-        <li class="flex gap-3"><span class="text-accent">&check;</span>One-time payments</li>
-        <li class="flex gap-3"><span class="text-accent">&check;</span>Free trials, recorded on our server</li>
-        <li class="flex gap-3"><span class="text-accent">&check;</span>Coupon codes for subscriptions</li>
-        <li class="flex gap-3"><span class="text-accent">&check;</span>Renewals, failed payments and cancellations</li>
-        <li class="flex gap-3"><span class="text-accent">&check;</span>Customers log in by email and stay paid after a reinstall</li>
-        <li class="flex gap-3"><span class="text-accent">&check;</span>Chrome, Firefox, Edge, Opera, Brave</li>
-        <li class="flex gap-3"><span class="text-accent">&check;</span>Prices in USD, EUR, GBP, CHF, CAD, AUD</li>
+    <section class="py-20 bg-mist border-y border-line"><div class="mx-auto max-w-5xl px-6">
+      <h2 class="font-mono text-xs uppercase label text-accentdk mb-8">The whole billing stack, handled</h2>
+      <ul class="grid sm:grid-cols-2 gap-3 text-[16px]">
+        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>Subscriptions: monthly, quarterly or yearly</li>
+        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>One-time payments</li>
+        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>Free trials, recorded on our server</li>
+        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>Coupon codes for subscriptions</li>
+        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>Renewals, failed payments and cancellations</li>
+        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>Customers log in by email and stay paid after a reinstall</li>
+        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>Chrome, Firefox, Edge, Opera, Brave</li>
+        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>Prices in USD, EUR, GBP, CHF, CAD, AUD</li>
       </ul>
       <p class="mt-8 max-w-2xl text-muted leading-relaxed">
         You host nothing. Payments, payouts and reports stay in your Stripe dashboard.
       </p>
-    </section>
+    </div></section>
 
     <!-- Under the hood -->
-    <section class="py-16 border-t border-line">
-      <h2 class="font-mono text-xs uppercase label text-muted mb-10">Under the hood</h2>
-      <div class="grid sm:grid-cols-2 gap-px bg-line rounded-lg overflow-hidden border border-line">
-        <div class="bg-paper p-7">
+    <section class="py-20"><div class="mx-auto max-w-5xl px-6">
+      <h2 class="font-mono text-xs uppercase label text-accentdk mb-10">Under the hood</h2>
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div class="bg-white p-7 rounded-xl border border-line shadow-sm border-t-4 border-t-accent">
           <h3 class="font-semibold text-lg mb-2">Your Stripe, your money</h3>
           <p class="text-muted leading-relaxed text-[15px]">
             You connect your own account via Stripe Connect and stay the merchant of record.
             Card details go to Stripe Checkout. ExtCharge never sees them and never holds your money.
           </p>
         </div>
-        <div class="bg-paper p-7">
+        <div class="bg-white p-7 rounded-xl border border-line shadow-sm border-t-4 border-t-accent">
           <h3 class="font-semibold text-lg mb-2">Paid status lives on the server</h3>
           <p class="text-muted leading-relaxed text-[15px]">
             Your extension asks ExtCharge whether an install has paid. Trials are tied to a confirmed
             email, so clearing storage or reinstalling does not reset them. A full refund of a one-time purchase revokes access.
           </p>
         </div>
-        <div class="bg-paper p-7">
+        <div class="bg-white p-7 rounded-xl border border-line shadow-sm border-t-4 border-t-accent">
           <h3 class="font-semibold text-lg mb-2">Little personal data</h3>
           <p class="text-muted leading-relaxed text-[15px]">
             Each install gets a random key. We store an email only when a user pays, starts a trial or logs in.
             Login links are stored as hashes, not in plain text.
           </p>
         </div>
-        <div class="bg-paper p-7">
+        <div class="bg-white p-7 rounded-xl border border-line shadow-sm border-t-4 border-t-accent">
           <h3 class="font-semibold text-lg mb-2">Open client, servers in Frankfurt</h3>
           <p class="text-muted leading-relaxed text-[15px]">
             The client library is open source (LGPL-3.0), so you can read every line you ship.
@@ -185,21 +186,21 @@
           </p>
         </div>
       </div>
-    </section>
+    </div></section>
 
     <!-- How -->
-    <section class="py-16 border-t border-line">
-      <h2 class="font-mono text-xs uppercase label text-muted mb-10">How it works</h2>
+    <section class="py-20 bg-mist border-y border-line"><div class="mx-auto max-w-5xl px-6">
+      <h2 class="font-mono text-xs uppercase label text-accentdk mb-10">How it works</h2>
       <ol class="space-y-8 max-w-2xl">
         <li class="flex gap-5">
-          <span class="font-mono text-accent font-semibold shrink-0 w-8">1.</span>
+          <span class="font-mono font-semibold shrink-0 w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center">1</span>
           <div>
             <h3 class="font-semibold text-lg">Connect your Stripe</h3>
             <p class="text-muted leading-relaxed mt-1">Sign up, connect your Stripe account and register your extension.</p>
           </div>
         </li>
         <li class="flex gap-5">
-          <span class="font-mono text-accent font-semibold shrink-0 w-8">2.</span>
+          <span class="font-mono font-semibold shrink-0 w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center">2</span>
           <div>
             <h3 class="font-semibold text-lg">Add the client</h3>
             <p class="text-muted leading-relaxed mt-1">
@@ -209,29 +210,29 @@
           </div>
         </li>
         <li class="flex gap-5">
-          <span class="font-mono text-accent font-semibold shrink-0 w-8">3.</span>
+          <span class="font-mono font-semibold shrink-0 w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center">3</span>
           <div>
             <h3 class="font-semibold text-lg">Set your prices</h3>
             <p class="text-muted leading-relaxed mt-1">Create plans in the dashboard. Customers can pay once your update is live.</p>
           </div>
         </li>
       </ol>
-    </section>
+    </div></section>
 
     <!-- Pricing -->
-    <section class="py-16 border-t border-line">
-      <h2 class="font-mono text-xs uppercase label text-muted mb-6">Pricing</h2>
-      <p class="text-xl font-semibold max-w-2xl leading-snug">
+    <section class="py-20 bg-ink text-paper"><div class="mx-auto max-w-5xl px-6">
+      <h2 class="font-mono text-xs uppercase label text-emerald-400 mb-6">Pricing</h2>
+      <p class="text-3xl font-bold max-w-2xl leading-snug">
         5% per transaction.
-        <span class="text-muted font-medium">No monthly fee. You pay only when you earn.</span>
+        <span class="block text-xl text-gray-300 font-medium mt-1">No monthly fee. You pay only when you earn.</span>
       </p>
-      <p class="mt-4 text-muted leading-relaxed max-w-2xl">
+      <p class="mt-4 text-gray-400 leading-relaxed max-w-2xl">
         Stripe deducts the fee from each payment. Stripe's own processing fees apply as usual.
       </p>
-    </section>
+    </div></section>
 
     <!-- Waitlist CTA -->
-    <section id="waitlist" class="py-16 border-t border-line">
+    <section id="waitlist" class="py-20 bg-[#e3f1e9]"><div class="mx-auto max-w-5xl px-6">
       <div class="max-w-xl">
         <h2 class="text-2xl font-bold tracking-tight">Ship the extension. Not the billing server.</h2>
         <p class="mt-3 text-muted leading-relaxed">
@@ -264,7 +265,7 @@
           Email only, no spam — unsubscribe any time.
         </p>
       </div>
-    </section>
+    </div></section>
   </main>
 
   <!-- Footer -->
