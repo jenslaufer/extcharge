@@ -400,7 +400,7 @@ if (returned === "paid") showThanks();
 buyButton.onclick = () =&gt; extcharge.openPaymentPage("pack-animals");
 restoreLink.onclick = () =&gt; extcharge.openLoginPage(); <span class="c">// other device</span></code></pre>
         <p class="mt-4"><code>user.paidPlans</code> lists the nicknames of every item the buyer owns. <code>returned</code> is <code>"paid"</code>, <code>"cancel"</code>, <code>"login"</code> or <code>null</code>. Payment and login pages open in the same tab and lead back to your return URL.</p>
-        <p class="mt-4">Serving your own copy of the client? Update it when a new version is published. The current one confirms a login with a one-time code, and a coming server change will need it for logins.</p>
+        <p class="mt-4">Serving your own copy of the client? Keep it current: logins need a client from 12 December 2026 or later. It confirms a login with a one-time code that only your app can redeem, so a login link sent by someone else logs nobody in.</p>
         <p class="mt-4">The client stores one anonymous key in <code>localStorage</code>, and only once the buyer opens a payment or login page. You can also download <a href="https://extcharge.com/downloads/ExtChargeWeb.js">ExtChargeWeb.js</a> and serve it yourself.</p>
         <p class="mt-4">Selling to consumers in the EU? Set the checkout consent and the confirmation email for the app in the dashboard, and link your withdrawal page (<code>https://pay.extcharge.com/extension/your-app-id/withdraw</code>) in your app.</p>
       </section>
