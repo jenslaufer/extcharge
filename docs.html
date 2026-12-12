@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Integration guide: add payments to your Chrome extension — ExtCharge</title>
-  <meta name="description" content="How to add ExtCharge to a Chrome MV3 extension: manifest.json, background script, checking paid users, payment and trial pages, subscriptions, testing and going live." />
+  <meta name="description" content="How to add ExtCharge to a Chrome MV3 extension or a web app: manifest.json, background script, checking paid users, payment and trial pages, subscriptions, in-app purchases, testing and going live." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://extcharge.com/docs.html" />
 
@@ -115,6 +115,7 @@
         <a href="#testing">Testing</a>
         <a href="#going-live">Going live</a>
         <a href="#migrating">Migrating from ExtPay.js</a>
+        <a href="#web-apps">Web apps and games</a>
         <a href="#api">API reference</a>
         <a href="#help">Help</a>
       </nav>
@@ -376,6 +377,31 @@ if (user.paid || inTrial) {
           <li>Ship a store update.</li>
         </ol>
         <p class="mt-4"><strong>Existing paying users do not move automatically.</strong> Their purchases live in the old provider's data. <code>openLoginPage()</code> only restores purchases made through ExtCharge. Moving existing subscribers takes manual steps; write to <a href="mailto:jens.laufer@solytics.de">jens.laufer@solytics.de</a> before you switch.</p>
+      </section>
+
+      <!-- 13b -->
+      <section id="web-apps" class="mt-16">
+        <h2 class="text-xl font-semibold tracking-tight">Web apps and games</h2>
+        <p class="mt-4">ExtCharge also sells one-time in-app purchases on a plain web page, such as unlocks or item packs in a browser game. No extension and no backend needed. Buyers pay in Stripe Checkout and come back to your page.</p>
+        <ol class="mt-4 list-decimal pl-5 space-y-2">
+          <li>In the <a href="https://pay.extcharge.com/dashboard">dashboard</a>, register your app and connect Stripe.</li>
+          <li>Under <strong>Web app</strong>, enter the page buyers return to, e.g. <code>https://example.com/game/</code>. It must use https; <code>http://localhost</code> works for development.</li>
+          <li>Add one-time plans, one per item. Their nicknames are the names your code checks.</li>
+        </ol>
+        <p class="mt-4">Load the client as an ES module and call <code>handleReturn()</code> once on page load. After a purchase it waits until the payment is recorded:</p>
+<pre><code>import ExtChargeWeb from "https://extcharge.com/downloads/ExtChargeWeb.js";
+
+const extcharge = ExtChargeWeb("your-app-id");
+const { returned, user } = await extcharge.handleReturn();
+
+if (user.paidPlans.includes("pack-animals")) unlockAnimals();
+if (returned === "paid") showThanks();
+
+buyButton.onclick = () =&gt; extcharge.openPaymentPage("pack-animals");
+restoreLink.onclick = () =&gt; extcharge.openLoginPage(); <span class="c">// other device</span></code></pre>
+        <p class="mt-4"><code>user.paidPlans</code> lists the nicknames of every item the buyer owns. <code>returned</code> is <code>"paid"</code>, <code>"cancel"</code>, <code>"login"</code> or <code>null</code>. Payment and login pages open in the same tab and lead back to your return URL.</p>
+        <p class="mt-4">The client stores one anonymous key in <code>localStorage</code>, and only once the buyer opens a payment or login page. You can also download <a href="https://extcharge.com/downloads/ExtChargeWeb.js">ExtChargeWeb.js</a> and serve it yourself.</p>
+        <p class="mt-4">Selling to consumers in the EU? Set the checkout consent and the confirmation email for the app in the dashboard, and link your withdrawal page (<code>https://pay.extcharge.com/extension/your-app-id/withdraw</code>) in your app.</p>
       </section>
 
       <!-- 14 -->

@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ExtCharge — Charge for your extension. Skip the backend.</title>
-  <meta name="description" content="Subscriptions, one-time purchases, and free trials for your browser extension — a few lines of code, money straight to your own Stripe. No server, no database." />
+  <title>ExtCharge — Payments for extensions and web apps. Skip the backend.</title>
+  <meta name="description" content="Hosted payments for browser extensions and web apps: subscriptions, one-time purchases, free trials and in-app purchases. Money goes straight to your own Stripe. No server, no database." />
   <link rel="canonical" href="https://extcharge.com/" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="ExtCharge — Charge for your extension. Skip the backend." />
-  <meta property="og:description" content="A few lines of code, money straight to your own Stripe. No server, no database, no webhook debugging." />
+  <meta property="og:title" content="ExtCharge — Payments for extensions and web apps. Skip the backend." />
+  <meta property="og:description" content="Paid plans for extensions, in-app purchases for web apps and games. Money straight to your own Stripe. No server, no database." />
   <meta property="og:url" content="https://extcharge.com/" />
   <meta property="og:site_name" content="ExtCharge" />
   <meta property="og:image" content="https://extcharge.com/og-image.png" />
@@ -19,8 +19,8 @@
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="ExtCharge — Charge for your extension. Skip the backend." />
-  <meta name="twitter:description" content="A few lines of code, money straight to your own Stripe. No server, no database, no webhook debugging." />
+  <meta name="twitter:title" content="ExtCharge — Payments for extensions and web apps. Skip the backend." />
+  <meta name="twitter:description" content="Paid plans for extensions, in-app purchases for web apps and games. Money straight to your own Stripe. No server, no database." />
   <meta name="twitter:image" content="https://extcharge.com/og-image.png" />
 
   <!-- Entity for search + AI answers. Validation phase: brand entity only, no price/availability claims. -->
@@ -30,24 +30,12 @@
     "@type": "Organization",
     "name": "ExtCharge",
     "url": "https://extcharge.com/",
-    "description": "Payments for browser extensions: connect Stripe, add a few lines of code, get paid. Subscriptions, one-time payments, and free trials — enforced server-side, no backend needed.",
+    "description": "Hosted payments for browser extensions and web apps: connect Stripe, add a few lines of code, get paid. Subscriptions, one-time payments, free trials and in-app purchases, enforced server-side, no backend needed.",
     "foundingLocation": {
       "@type": "Country",
       "name": "Germany"
     },
     "areaServed": "Worldwide"
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "ExtCharge",
-    "url": "https://extcharge.com/",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Chrome, Firefox, Edge, Opera, Brave",
-    "description": "Hosted payments for browser extensions. Connect your own Stripe account and add subscriptions, one-time purchases and free trials with a small client library. No backend needed.",
-    "publisher": { "@type": "Organization", "name": "ExtCharge", "url": "https://extcharge.com/" }
   }
   </script>
 
@@ -89,10 +77,12 @@
   <!-- Nav -->
   <header class="border-b border-line">
     <div class="mx-auto max-w-5xl px-6 h-16 flex items-center justify-between">
-      <a href="#" class="font-mono font-semibold text-lg tracking-tight">
+      <a href="/" class="font-mono font-semibold text-lg tracking-tight">
         ext<span class="text-accent">charge</span>
       </a>
       <nav class="flex items-center gap-5">
+        <a href="/chrome-extensions.html" class="hidden md:inline text-sm font-medium text-muted hover:text-ink transition-colors">Extensions</a>
+        <a href="/docs.html#web-apps" class="hidden md:inline text-sm font-medium text-muted hover:text-ink transition-colors">Web apps</a>
         <a href="/docs.html" class="hidden sm:inline text-sm font-medium text-muted hover:text-ink transition-colors">Docs</a>
         <a href="/guides/" class="hidden sm:inline text-sm font-medium text-muted hover:text-ink transition-colors">Guides</a>
         <a href="/blog/" class="hidden sm:inline text-sm font-medium text-muted hover:text-ink transition-colors">Blog</a>
@@ -109,23 +99,15 @@
 
     <!-- Hero -->
     <section class="pt-24 pb-20"><div class="mx-auto max-w-5xl px-6"><div class="max-w-3xl">
-      <p class="label font-mono text-xs uppercase text-accent mb-5">Hosted payments for browser extensions</p>
+      <p class="label font-mono text-xs uppercase text-accent mb-5">Hosted payments for extensions and web apps</p>
       <h1 class="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08]">
-        Charge for your extension.
+        Get paid inside your app.
         <span class="block text-muted font-semibold">Skip the backend.</span>
       </h1>
       <p class="mt-6 text-lg text-muted leading-relaxed max-w-2xl">
-        Add paid plans with a small client library. ExtCharge runs the server.
-        The money goes to your own Stripe account.
+        Paid plans for browser extensions. In-app purchases for web apps and browser games.
+        ExtCharge runs the server. The money goes to your own Stripe account.
       </p>
-      <div class="mt-8 max-w-2xl">
-        <p class="text-sm font-medium">Or let your AI assistant set it up. Paste this into Claude Code, Cursor or Copilot:</p>
-        <div class="mt-2 flex items-start gap-3 rounded-md border border-line bg-white px-4 py-3">
-          <code id="prompt" class="flex-1 font-mono text-sm leading-relaxed">Read https://extcharge.com/ai-setup.txt and follow it to add paid plans to this extension.</code>
-          <button id="copy-prompt" type="button" class="shrink-0 text-sm font-medium text-accent hover:text-accentdk">Copy</button>
-        </div>
-        <a href="/ai-setup.html" class="mt-2 inline-block text-sm text-muted hover:text-ink">What the prompt does &rarr;</a>
-      </div>
       <div class="mt-9 flex flex-col sm:flex-row gap-3 sm:items-center">
         <a href="https://pay.extcharge.com/dashboard"
            class="inline-flex justify-center px-6 py-3 rounded-md bg-accentdk text-white font-semibold hover:bg-[#084d36] transition-colors">
@@ -135,22 +117,39 @@
       </div>
     </div></div></section>
 
-    <!-- What you get -->
+    <!-- Two products -->
     <section class="py-20 bg-mist border-y border-line"><div class="mx-auto max-w-5xl px-6">
-      <h2 class="font-mono text-xs uppercase label text-accentdk mb-8">The whole billing stack, handled</h2>
-      <ul class="grid sm:grid-cols-2 gap-3 text-[16px]">
-        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>Subscriptions: monthly, quarterly or yearly</li>
-        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>One-time payments</li>
-        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>Free trials, recorded on our server</li>
-        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>Coupon codes for subscriptions</li>
-        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>Renewals, failed payments and cancellations</li>
-        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>Customers log in by email and stay paid after a reinstall</li>
-        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>Chrome, Firefox, Edge, Opera, Brave</li>
-        <li class="flex gap-3 rounded-lg bg-white border border-line px-4 py-3 shadow-sm"><span class="text-accent font-bold">&check;</span>Prices in USD, EUR, GBP, CHF, CAD, AUD</li>
-      </ul>
-      <p class="mt-8 max-w-2xl text-muted leading-relaxed">
-        You host nothing. Payments, payouts and reports stay in your Stripe dashboard.
-      </p>
+      <h2 class="font-mono text-xs uppercase label text-accentdk mb-8">What you can sell</h2>
+      <div class="grid md:grid-cols-2 gap-5">
+        <div class="bg-white p-7 rounded-xl border border-line shadow-sm border-t-4 border-t-accent flex flex-col min-w-0">
+          <h3 class="font-semibold text-xl">Browser extensions</h3>
+          <p class="mt-2 text-muted leading-relaxed text-[15px]">Charge for your Chrome, Firefox or Edge extension.</p>
+          <ul class="mt-5 space-y-2 text-[15px]">
+            <li class="flex gap-3"><span class="text-accent font-bold">&check;</span>Subscriptions: monthly, quarterly or yearly</li>
+            <li class="flex gap-3"><span class="text-accent font-bold">&check;</span>One-time payments</li>
+            <li class="flex gap-3"><span class="text-accent font-bold">&check;</span>Free trials that survive a reinstall</li>
+            <li class="flex gap-3"><span class="text-accent font-bold">&check;</span>Coupon codes for subscriptions</li>
+          </ul>
+          <pre class="mt-6 rounded-md bg-ink text-paper text-[13px] font-mono p-4 overflow-x-auto"><code>importScripts("ExtCharge.js");
+const extcharge = ExtCharge("my-extension");
+extcharge.startBackground();</code></pre>
+          <a href="/chrome-extensions.html" class="mt-6 font-medium text-accent hover:text-accentdk">Payments for extensions &rarr;</a>
+        </div>
+        <div class="bg-white p-7 rounded-xl border border-line shadow-sm border-t-4 border-t-accent flex flex-col min-w-0">
+          <h3 class="font-semibold text-xl">Web apps and games</h3>
+          <p class="mt-2 text-muted leading-relaxed text-[15px]">Sell in-app purchases on any web page. No extension, no server.</p>
+          <ul class="mt-5 space-y-2 text-[15px]">
+            <li class="flex gap-3"><span class="text-accent font-bold">&check;</span>One-time in-app purchases: unlocks, item packs, supporter tiers</li>
+            <li class="flex gap-3"><span class="text-accent font-bold">&check;</span>Buyers pay in Stripe Checkout and land back in your app</li>
+            <li class="flex gap-3"><span class="text-accent font-bold">&check;</span>Purchases restore on another device by email</li>
+            <li class="flex gap-3"><span class="text-accent font-bold">&check;</span>One ES module, loaded straight from our site</li>
+          </ul>
+          <pre class="mt-6 rounded-md bg-ink text-paper text-[13px] font-mono p-4 overflow-x-auto"><code>const extcharge = ExtChargeWeb("my-game");
+const { user } = await extcharge.handleReturn();
+if (user.paidPlans.includes("pack-1")) unlock();</code></pre>
+          <a href="/docs.html#web-apps" class="mt-6 font-medium text-accent hover:text-accentdk">In-app purchases for web apps &rarr;</a>
+        </div>
+      </div>
     </div></section>
 
     <!-- Under the hood -->
@@ -167,21 +166,21 @@
         <div class="bg-white p-7 rounded-xl border border-line shadow-sm border-t-4 border-t-accent">
           <h3 class="font-semibold text-lg mb-2">Paid status lives on the server</h3>
           <p class="text-muted leading-relaxed text-[15px]">
-            Your extension asks ExtCharge whether an install has paid. Trials are tied to a confirmed
-            email, so clearing storage or reinstalling does not reset them. A full refund of a one-time purchase revokes access.
+            Your code asks ExtCharge what a user has paid for. Clearing storage or reinstalling
+            does not unlock anything. A full refund of a one-time purchase revokes access.
           </p>
         </div>
         <div class="bg-white p-7 rounded-xl border border-line shadow-sm border-t-4 border-t-accent">
-          <h3 class="font-semibold text-lg mb-2">Little personal data</h3>
+          <h3 class="font-semibold text-lg mb-2">Selling to the EU, covered</h3>
           <p class="text-muted leading-relaxed text-[15px]">
-            Each install gets a random key. We store an email only when a user pays, starts a trial or logs in.
-            Login links are stored as hashes, not in plain text.
+            Stripe Tax for VAT, a consent checkbox in Checkout, a confirmation email
+            and a withdrawal page for each app. You set the texts in the dashboard.
           </p>
         </div>
         <div class="bg-white p-7 rounded-xl border border-line shadow-sm border-t-4 border-t-accent">
           <h3 class="font-semibold text-lg mb-2">Open client, servers in Frankfurt</h3>
           <p class="text-muted leading-relaxed text-[15px]">
-            The client library is open source (LGPL-3.0), so you can read every line you ship.
+            The client libraries are open source (LGPL-3.0), so you can read every line you ship.
             The servers run in Frankfurt, Germany. A <a href="/dpa.html" class="text-accent hover:text-accentdk">data processing agreement</a> is available.
           </p>
         </div>
@@ -196,7 +195,7 @@
           <span class="font-mono font-semibold shrink-0 w-9 h-9 rounded-full bg-accentdk text-white flex items-center justify-center">1</span>
           <div>
             <h3 class="font-semibold text-lg">Connect your Stripe</h3>
-            <p class="text-muted leading-relaxed mt-1">Sign up, connect your Stripe account and register your extension.</p>
+            <p class="text-muted leading-relaxed mt-1">Sign up, connect your Stripe account and register your extension or web app.</p>
           </div>
         </li>
         <li class="flex gap-5">
@@ -204,7 +203,7 @@
           <div>
             <h3 class="font-semibold text-lg">Add the client</h3>
             <p class="text-muted leading-relaxed mt-1">
-              Load the client library and call it from your background script.
+              A few lines in your background script or your web page.
               <a href="/docs.html" class="text-accent hover:text-accentdk">Docs</a>
             </p>
           </div>
@@ -213,7 +212,7 @@
           <span class="font-mono font-semibold shrink-0 w-9 h-9 rounded-full bg-accentdk text-white flex items-center justify-center">3</span>
           <div>
             <h3 class="font-semibold text-lg">Set your prices</h3>
-            <p class="text-muted leading-relaxed mt-1">Create plans in the dashboard. Customers can pay once your update is live.</p>
+            <p class="text-muted leading-relaxed mt-1">Create plans and in-app items in the dashboard. Customers can pay once your update is live.</p>
           </div>
         </li>
       </ol>
@@ -234,7 +233,7 @@
     <!-- Waitlist CTA -->
     <section id="waitlist" class="py-20 bg-[#e3f1e9]"><div class="mx-auto max-w-5xl px-6">
       <div class="max-w-xl">
-        <h2 class="text-2xl font-bold tracking-tight">Ship the extension. Not the billing server.</h2>
+        <h2 class="text-2xl font-bold tracking-tight">Ship the product. Not the billing server.</h2>
         <p class="mt-3 text-muted leading-relaxed">
           If you leave ExtCharge, your money and your subscriptions stay in your Stripe,
           and the client library is open source.
@@ -272,11 +271,12 @@
   <footer class="border-t border-line">
     <div class="mx-auto max-w-5xl px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-muted">
       <span class="font-mono">ext<span class="text-accent">charge</span></span>
-      <nav class="flex items-center gap-5">
+      <nav class="flex flex-wrap items-center gap-x-5 gap-y-2">
         <a href="/impressum.html" class="hover:text-ink transition-colors">Impressum</a>
         <a href="/datenschutz.html" class="hover:text-ink transition-colors">Datenschutz</a>
         <a href="/terms.html" class="hover:text-ink transition-colors">Terms</a>
         <a href="/ai-setup.html" class="hover:text-ink transition-colors">AI setup</a>
+        <a href="/chrome-extensions.html" class="hover:text-ink transition-colors">Extensions</a>
         <a href="/docs.html" class="hover:text-ink transition-colors">Docs</a>
       </nav>
       <span>Made and operated in Germany.</span>
@@ -284,18 +284,6 @@
   </footer>
 
   <script>
-    const copyBtn = document.getElementById("copy-prompt");
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(document.getElementById("prompt").textContent);
-        copyBtn.textContent = "Copied";
-      } catch {
-        // No clipboard access: select the text so the user can copy it by hand.
-        getSelection().selectAllChildren(document.getElementById("prompt"));
-      }
-      setTimeout(() => { copyBtn.textContent = "Copy"; }, 2000);
-    });
-
     const ENDPOINT = "https://auth.solytics.de/t/extcharge/marketing/public/lead-capture";
     // Every opt-in joins the canonical waitlist, plus one source segment so we can
     // tell where it came from: ?ref=cws (clicked the outreach email) vs direct.
