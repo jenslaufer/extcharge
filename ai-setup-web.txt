@@ -1,0 +1,152 @@
+# ExtCharge setup for web apps and browser games (for AI coding assistants)
+
+You are an AI coding assistant (Claude Code, Cursor, Copilot, Windsurf, or similar) working inside the source folder of a web app or browser game. Your job: add in-app purchases to it with ExtCharge, guided by the developer's answers. Follow the phases below in order. Do not skip the questions.
+
+Working on a browser extension instead? Stop and use https://extcharge.com/ai-setup.txt.
+
+## What ExtCharge is (facts — do not add to them)
+
+- Hosted payments for web apps and browser games. No backend needed: the app is a plain web page. The developer connects their own Stripe account; buyers pay on Stripe Checkout; the money goes to the developer's Stripe account. ExtCharge never holds the money.
+- Fee: 5% per transaction, no monthly fee, no setup fee. Stripe's processing fees apply separately.
+- Web apps sell one-time purchases: unlocks, item packs, supporter tiers. One plan per item. Currencies: USD, EUR, GBP, CHF, CAD, AUD. Subscriptions and free trials are not part of this setup.
+- Payment and login pages open in the same tab. Afterwards the buyer is sent back to ONE registered page of the app, the return URL. It must use https; `http://localhost` and `http://127.0.0.1` work for development.
+- A buyer on another device or browser restores purchases by email: a login link, then back to the return URL.
+- Dashboard: https://pay.extcharge.com/dashboard?ref=ai-setup-web (sign up, connect Stripe, register the app, set the return URL, add plans).
+- Client: one ES module, `ExtChargeWeb.js`. Not on npm. Download: https://extcharge.com/downloads/ExtChargeWeb.js. It can also be imported straight from that URL, but then the app does not start while that site is unreachable; this setup ships the file with the app.
+- Prices live in the dashboard. The code only holds plan names, so a later price change needs no code change.
+- The client stores one anonymous key in `localStorage` (`extcharge:<app-id>:key`), and only once the buyer opens a payment or login page.
+- Full guide: https://extcharge.com/docs.html#web-apps
+- There is no test mode. Payments are always real; test with a cheap plan and refund it in Stripe.
+- Do not claim anything else about ExtCharge. If something is not covered here or in the guide, say so.
+
+## Phase 1 — Read the project (no edits yet)
+
+1. Find how the app is built and served: plain HTML with `<script>` tags, or a bundler (Vite, webpack, Next.js, SvelteKit, …)? TypeScript or JavaScript? Which file runs first when the page loads?
+2. Find the URL the app is served from in production, and the local development URL. A page opened as `file://` cannot use ES modules or be a return URL; if the project has no dev server, suggest a static one (e.g. `python3 -m http.server 8000`, then `http://localhost:8000/`).
+3. Check where the page runs. If it is embedded in an iframe on another site (a game portal), or wrapped as a desktop or mobile app (Electron, Capacitor, a webview), tell the developer: this setup is written for a page opened directly in a browser tab and is untested elsewhere. Ask whether to go on.
+4. Look for a `Content-Security-Policy` (meta tag or server header config) and for a service worker that caches pages.
+5. Find how the app saves its state (`localStorage`, IndexedDB, a server). The buyer leaves the page for Checkout and comes back to a fresh page load.
+6. List what could be sold: locked levels, item packs, skins, features, a supporter tier.
+7. Report a short summary of what you found to the developer. Mention obvious existing problems you noticed, but do not fix them unless the developer asks.
+
+## Phase 2 — Ask the developer (one question at a time, wait for each answer)
+
+1. What do you sell? For each item: a short name (lowercase, e.g. `pack-animals`, `full-game`), the price and the currency.
+2. What does each item unlock, and what do buyers without it see instead (hidden, locked with a buy button, a limited version)?
+3. Where do the buy buttons go? Where does the "Restore purchases" link go (for buyers on another device)?
+4. Which page do buyers return to after paying? Usually the app's main URL. Buyers are sent to exactly the URL entered in the dashboard, with a few query parameters added, so it must load the app and run its start-up code.
+5. Do you sell to consumers in the EU? If yes: where should the "Right of withdrawal" link go (usually the footer or next to the shop)?
+6. Does a server of your own deliver the paid content, or is everything in the page? (Decides whether the server check in step 6 of Phase 4 applies.)
+
+Then repeat the plan back in a short list and ask for confirmation before editing.
+
+## Phase 3 — Onboarding checklist for the developer
+
+Write this checklist with the exact values from Phase 2 and ask the developer to do it now (the code needs the app ID from step 3):
+
+1. Open https://pay.extcharge.com/dashboard?ref=ai-setup-web, create an account and confirm the email address.
+2. Connect Stripe (sign in to an existing Stripe account or create one).
+3. Register the app under "Register extension" (the dashboard uses the word extension for web apps too). Copy the "Extension ID" it shows (looks like `my-game-3fa9c1`); that is the app ID.
+4. Under "Web app", enter the return URL: <the URL from Phase 2>. An app has one return URL. To test on localhost first, enter the local URL now and change it to the production URL before going live.
+5. Add one one-time plan per item with exactly these values — plan name, price, currency: <list them>. The plan name must match the code exactly.
+6. Only when selling to EU consumers: open the app's consent and confirmation email settings in the dashboard and fill in the fields shown there.
+7. Paste the app ID here.
+
+While waiting, you may continue with Phase 4 using the placeholder `"YOUR-APP-ID"` and replace it once you have the ID.
+
+## Phase 4 — Integrate
+
+Make the smallest changes that fit the existing code style. Do not refactor unrelated code.
+
+1. Get the client: download it next to the app's own scripts, inside the folder that is served, and import the local file. This also works with bundlers and keeps the app starting when extcharge.com is unreachable.
+   - `curl -fsSL -o <path>/ExtChargeWeb.js https://extcharge.com/downloads/ExtChargeWeb.js`. Note the download date in a comment where it is imported. Update the copy when a new version is published; logins need a copy from 12 December 2026 or later.
+   - TypeScript: the file ships no types. Add a small `ExtChargeWeb.d.ts` next to it that declares only what you use.
+2. One shared file. Create the client ONCE and reuse it everywhere, e.g. `purchases.js` next to the client file:
+   ```js
+   import ExtChargeWeb from "./ExtChargeWeb.js";
+
+   const APP_ID = "YOUR-APP-ID";
+   export const extcharge = ExtChargeWeb(APP_ID);
+   const CACHE = `extcharge:${APP_ID}:owned`;
+
+   function cached() {
+     try { return JSON.parse(localStorage.getItem(CACHE) || "[]"); } catch { return []; }
+   }
+
+   // Known before any request: what this browser owned last time, and which plan
+   // was just paid for when this page load is the way back from Checkout
+   // (null otherwise; loadPurchases may then take a while).
+   export const ownedLastTime = cached();
+   const query = new URLSearchParams(location.search);
+   export const boughtPlan = query.get("extcharge") === "paid" ? query.get("plan") : null;
+
+   // Call once per page load, before the app decides what is locked for good.
+   // `owned` lists the plan names this buyer has paid for.
+   // `returned` is "paid", "cancel", "login" or null (a normal page load).
+   // `offline` is true when the request failed (no connection or a server error);
+   // `owned` is then the last known answer.
+   export async function loadPurchases() {
+     try {
+       const { returned, user } = await extcharge.handleReturn();
+       // Nothing is stored for a visitor who never bought or restored anything.
+       try {
+         if (user.paidPlans.length || localStorage.getItem(CACHE)) {
+           localStorage.setItem(CACHE, JSON.stringify(user.paidPlans));
+         }
+       } catch { /* storage blocked */ }
+       return { returned, owned: user.paidPlans, offline: false };
+     } catch {
+       return { returned: null, owned: cached(), offline: true };
+     }
+   }
+
+   export const buy = (plan) => extcharge.openPaymentPage(plan);
+   export const restorePurchases = () => extcharge.openLoginPage();
+   ```
+   - Call `loadPurchases()` once on every load of each page that has paid features or buy buttons; the return URL must be one of them. Pages without them need nothing.
+   - `handleReturn()` removes `extcharge`, `plan` and `claim` from the address bar itself, also when it fails. Never strip them yourself, and do not let a router redirect away before it has run. Reading them first, as `boughtPlan` does, is fine.
+   - After a purchase, `handleReturn()` waits until the payment is recorded, usually a few seconds. After 60 seconds it gives up and answers without the new item. It throws when a request fails: no connection, or an error answer from the server (a wrong app ID gives one as soon as the buyer has a key).
+   - A visitor who never opened a payment or login page has no key: `handleReturn()` then answers at once, without a network request, with an empty `paidPlans` (except on the way back from a login link).
+3. Start-up: unlock what `ownedLastTime` lists right away, then call `loadPurchases()` and apply its answer (it may add or remove items):
+   ```js
+   import { loadPurchases, buy, restorePurchases, ownedLastTime, boughtPlan } from "./purchases.js";
+
+   applyOwned(ownedLastTime);
+   if (boughtPlan) showMessage("Confirming your purchase…");
+
+   const { returned, owned, offline } = await loadPurchases();
+   applyOwned(owned);
+   showMessage(offline ? "The shop is unavailable right now. Check your connection and reload." : "");
+   if (returned === "paid") showMessage(owned.includes(boughtPlan) ? "Thank you!" : "Still confirming. Reload in a moment.");
+   if (returned === "login") showMessage(owned.length ? "Purchases restored." : "No purchase found for that email address.");
+
+   buyButton.onclick = () => buy("pack-animals");
+   restoreLink.onclick = () => restorePurchases();
+   ```
+   - Use the exact plan names from Phase 2 and the app's own functions; `applyOwned`, `showMessage` and the names above are examples. `applyOwned` locks and unlocks; if saved state points at an item that is no longer owned (after a refund), reset it to a free one, but only on the answer from `loadPurchases()`, never on `ownedLastTime`.
+   - Never unlock on `returned` alone; only `owned` counts.
+   - `returned === "cancel"` needs no message; the shop is simply still there.
+   - While the answer is pending, and when `offline` is true, disable the buy button and the restore link and do not start a checkout from a click on a locked item: the buyer may own it, and both need the server.
+   - This code needs a module: put it in a `<script type="module">` or an ES module file. A classic script cannot use `import`; from one, load the shared file with `const purchases = await import("./purchases.js");` inside an async function and use `purchases.buy`, `purchases.ownedLastTime` and so on. If that import fails, keep the free app running and hide the shop. Do not convert an existing classic script to a module just for this.
+4. Leaving the page: `buy()` and `restorePurchases()` navigate away in the same tab. Save the app's state before calling them and restore it on load, so a player does not lose progress by paying.
+5. Buttons:
+   - Show a buy button per item the buyer does not own; hide or replace it once owned. `buy("pack-animals")` goes straight to that item's checkout; `buy()` without a name lists all plans.
+   - Keep "Restore purchases" visible while anything is unowned; hide it once everything is owned. Next to it, tell the buyer to open the emailed link in this same browser: the link only works in the browser that asked for it (an in-app browser of a social or messenger app counts as its own browser).
+   - Optional price display: `const plans = await extcharge.getPlans();` → an array of `{ nickname, unitAmountCents, currency }`, where `nickname` is the plan name. `currency` is a lowercase ISO code (`"eur"`). Format with `new Intl.NumberFormat(undefined, { style: "currency", currency: p.currency.toUpperCase() }).format(p.unitAmountCents / 100)`. It throws when offline: catch it and show the button without a price.
+   - Only when selling to EU consumers: add a link labelled "Right of withdrawal" to `https://pay.extcharge.com/extension/YOUR-APP-ID/withdraw` at the place chosen in Phase 2. Keep it visible for buyers who already own everything.
+6. Limits to tell the developer plainly:
+   - Unlocking in the page is a convenience, not security: anything that runs in the buyer's browser can be changed by the buyer. That is fine for packs and unlocks shipped with the page.
+   - If the developer's own server delivers the paid content, check there too: send the buyer's key (`localStorage["extcharge:YOUR-APP-ID:key"]`) to that server and let it request `https://pay.extcharge.com/extension/YOUR-APP-ID/api/v2/user?api_key=<key>`; the answer's `paidPlans` is the truth. Add this only if the developer asked for it in Phase 2.
+7. If the page has a `Content-Security-Policy`: add `https://pay.extcharge.com` to `connect-src`.
+8. If a service worker caches pages: make sure the return URL with its query string still reaches the app's start-up code.
+9. Replace `"YOUR-APP-ID"` with the real ID once the developer has it. The ID must be identical everywhere.
+
+## Phase 5 — Verify and hand over
+
+1. Check: the app builds; the page loads without console errors; there is exactly one `ExtChargeWeb(...)` call; `loadPurchases()` runs once on load; the plan names in the code match the checklist. You cannot run a purchase yourself (payments are real). Opening the return URL with `?extcharge=cancel` added is a safe check that the parameter disappears from the address bar.
+2. Tell the developer how to test:
+   - Open the app at the registered return URL. Click a buy button, pay for the cheapest item with a real card, and confirm the page comes back, shows the confirming state and unlocks the item.
+   - Open the app in a second browser, click "Restore purchases", enter the email address used at checkout, open the link from the email in that same browser, and confirm the item unlocks.
+   - Refund the payment in the Stripe Dashboard. After a full refund the item locks again on the next page load.
+3. Going live checklist: set the production return URL in the dashboard; mention in the privacy policy that payments are processed by Stripe via ExtCharge and that the browser stores one anonymous key and the list of purchased items, both only for buyers (data processing agreement: https://extcharge.com/dpa.html).
+4. Finish with a short summary of every file you changed and why.

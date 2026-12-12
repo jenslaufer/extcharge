@@ -121,6 +121,11 @@
       </ul>
       <p class="mt-4">We tested the prompt on a popup extension with a classic service worker and on one with a module service worker, an options page and a content script. Review the changes like any other pull request.</p>
 
+      <h2 id="web-apps" class="mt-12 text-2xl font-semibold tracking-tight">Building a web app or game?</h2>
+      <p class="mt-4">Selling unlocks or item packs on a plain web page works the same way, with its own prompt. Open the app's folder and paste this:</p>
+      <pre class="mt-4"><code>Read https://extcharge.com/ai-setup-web.txt and follow it to add in-app purchases to this web app.</code></pre>
+      <p class="mt-4">Your assistant asks what you sell, where the buy buttons go and which page buyers return to. Then it adds the client, one shared purchase check with an offline fallback, the buy buttons and a "Restore purchases" link. We tested it on a small browser game without a build step. Plain text: <a href="/ai-setup-web.txt">ai-setup-web.txt</a>. By hand: the <a href="/docs.html#web-apps">web app guide</a>.</p>
+
       <h2 id="pricing" class="mt-12 text-2xl font-semibold tracking-tight">What it costs</h2>
       <p class="mt-4">5% per transaction, no monthly fee, no setup fee. Customers pay on Stripe Checkout and the money goes to your own Stripe account. There is no test mode: test with a cheap plan and refund it.</p>
       <p class="mt-6"><a href="https://pay.extcharge.com/dashboard" class="inline-flex justify-center px-6 py-3 rounded-md bg-accent text-white font-semibold hover:bg-accentdk transition-colors" style="text-decoration:none;color:#fff">Start earning</a></p>

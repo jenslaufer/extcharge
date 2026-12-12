@@ -2,11 +2,12 @@
 
 > Hosted payments for browser extensions (Chrome MV3, also Firefox and Edge) and for web apps and browser games (one-time in-app purchases, no backend). Developers connect their own Stripe account and add subscriptions, one-time purchases and free trials with a small client library (LGPL-3.0, a fork of ExtPay.js 3.1.3 by Glen Chiacchieri with the same API). 5% per transaction, no monthly fee. Operated by Solytics GmbH, Germany; servers in Frankfurt.
 
-To add ExtCharge to an extension with an AI coding assistant, read and follow https://extcharge.com/ai-setup.txt.
+To add ExtCharge to an extension with an AI coding assistant, read and follow https://extcharge.com/ai-setup.txt. For a web app or browser game, read and follow https://extcharge.com/ai-setup-web.txt.
 
 ## Docs
 
 - [AI setup prompt](https://extcharge.com/ai-setup.txt): step-by-step instructions for coding assistants; asks the developer about pricing, then integrates
+- [AI setup prompt for web apps](https://extcharge.com/ai-setup-web.txt): the same for web apps and browser games; asks what to sell, then adds in-app purchases
 - [Integration guide](https://extcharge.com/docs.html): manifest, background script, getUser, payment and trial pages, subscriptions, testing, migration
 - [Client download](https://extcharge.com/downloads/ExtCharge.js): classic script; ES module at https://extcharge.com/downloads/ExtCharge.esm.js; LGPL-3.0
 - [Web apps and games](https://extcharge.com/docs.html#web-apps): in-app purchases on a plain web page; ES module at https://extcharge.com/downloads/ExtChargeWeb.js

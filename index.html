@@ -147,6 +147,11 @@ extcharge.startBackground();</code></pre>
           <pre class="mt-6 rounded-md bg-ink text-paper text-[13px] font-mono p-4 overflow-x-auto"><code>const extcharge = ExtChargeWeb("my-game");
 const { user } = await extcharge.handleReturn();
 if (user.paidPlans.includes("pack-1")) unlock();</code></pre>
+          <p class="mt-6 text-sm font-medium">Or let your AI assistant set it up. Paste this into Claude Code, Cursor or Copilot:</p>
+          <div class="mt-2 flex items-start gap-3 rounded-md border border-line bg-paper px-4 py-3 min-w-0">
+            <code id="prompt" class="flex-1 min-w-0 break-words font-mono text-[13px] leading-relaxed">Read https://extcharge.com/ai-setup-web.txt and follow it to add in-app purchases to this web app.</code>
+            <button id="copy-prompt" type="button" class="shrink-0 text-sm font-medium text-accent hover:text-accentdk">Copy</button>
+          </div>
           <a href="/docs.html#web-apps" class="mt-6 font-medium text-accent hover:text-accentdk">In-app purchases for web apps &rarr;</a>
         </div>
       </div>
@@ -284,6 +289,18 @@ if (user.paidPlans.includes("pack-1")) unlock();</code></pre>
   </footer>
 
   <script>
+    const copyBtn = document.getElementById("copy-prompt");
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById("prompt").textContent);
+        copyBtn.textContent = "Copied";
+      } catch {
+        // No clipboard access: select the text so the user can copy it by hand.
+        getSelection().selectAllChildren(document.getElementById("prompt"));
+      }
+      setTimeout(() => { copyBtn.textContent = "Copy"; }, 2000);
+    });
+
     const ENDPOINT = "https://auth.solytics.de/t/extcharge/marketing/public/lead-capture";
     // Every opt-in joins the canonical waitlist, plus one source segment so we can
     // tell where it came from: ?ref=cws (clicked the outreach email) vs direct.
