@@ -4,7 +4,7 @@
 // Stores one value, and only once the player opens a payment or login page:
 // localStorage["extcharge:<appId>:key"] = an anonymous key. Pages open in the same tab;
 // the server sends the player back to the app's registered return URL with
-// ?extcharge=paid&plan=<nickname>, ?extcharge=cancel or ?extcharge=login.
+// ?extcharge=paid&plan=<nickname>, ?extcharge=cancel or ?extcharge=login&claim=<code>.
 
 const HOST = "https://pay.extcharge.com";
 
@@ -37,8 +37,24 @@ function ExtChargeWeb(appId, { development = false } = {}) {
     return request(`/v2/user?api_key=${encodeURIComponent(k)}`);
   }
 
-  async function open(page) {
-    location.assign(`${APP}/${page}?api_key=${encodeURIComponent(await key())}`);
+  async function open(page, extra = "") {
+    location.assign(`${APP}/${page}?api_key=${encodeURIComponent(await key())}${extra}`);
+  }
+
+  // After a login the server sends a one-time code back with the redirect. Only this
+  // app's own key can redeem it, so a login link planted by someone else logs nobody in.
+  // Sent even without a stored key: every try uses the code up, so it cannot be redeemed later.
+  async function redeem(claim) {
+    const k = localStorage.getItem(STORE) || "";
+    try {
+      await request("/claim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ claim, api_key: k }),
+      });
+    } catch {
+      // A refused code leaves the player logged out; getUser below reports that.
+    }
   }
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -48,11 +64,12 @@ function ExtChargeWeb(appId, { development = false } = {}) {
     const url = new URL(location.href);
     const returned = url.searchParams.get("extcharge");
     const plan = url.searchParams.get("plan");
+    const claim = url.searchParams.get("claim");
     if (returned) {
-      url.searchParams.delete("extcharge");
-      url.searchParams.delete("plan");
+      for (const name of ["extcharge", "plan", "claim"]) url.searchParams.delete(name);
       history.replaceState(null, "", url.href);
     }
+    if (returned === "login" && claim) await redeem(claim);
     let user = await getUser();
     const deadline = Date.now() + timeoutMs;
     while (returned === "paid" && plan !== null && !user.paidPlans.includes(plan)
@@ -68,7 +85,7 @@ function ExtChargeWeb(appId, { development = false } = {}) {
     getPlans: () => request("/v2/current-plans"),
     openPaymentPage: (nickname) =>
       open(nickname ? `choose-plan/${encodeURIComponent(nickname)}` : "choose-plan"),
-    openLoginPage: () => open("reactivate"),
+    openLoginPage: () => open("reactivate", "&claim=1"),
     handleReturn,
   };
 }
