@@ -46,7 +46,7 @@ Write this checklist with the exact values from Phase 2 and ask the developer to
 
 1. Open https://pay.extcharge.com/dashboard?ref=ai-setup-web, create an account and confirm the email address.
 2. Connect Stripe (sign in to an existing Stripe account or create one).
-3. Register the app under "Register extension" (the dashboard uses the word extension for web apps too). Copy the "Extension ID" it shows (looks like `my-game-3fa9c1`); that is the app ID.
+3. Register the app under "Register app". Copy the "App ID" it shows (looks like `my-game-3fa9c1`).
 4. Under "Web app", enter the return URL: <the URL from Phase 2>. An app has one return URL. To test on localhost first, enter the local URL now and change it to the production URL before going live.
 5. Add one one-time plan per item with exactly these values — plan name, price, currency: <list them>. The plan name must match the code exactly.
 6. Only when selling to EU consumers: open the app's consent and confirmation email settings in the dashboard and fill in the fields shown there.
