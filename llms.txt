@@ -12,7 +12,7 @@ To add ExtCharge to an extension with an AI coding assistant, read and follow ht
 - [Client download](https://extcharge.com/downloads/ExtCharge.js): classic script; ES module at https://extcharge.com/downloads/ExtCharge.esm.js; LGPL-3.0
 - [Web apps and games](https://extcharge.com/docs.html#web-apps): in-app purchases on a plain web page; ES module at https://extcharge.com/downloads/ExtChargeWeb.js
 - [Payments for Chrome extensions](https://extcharge.com/chrome-extensions.html): overview page
-- [Dashboard](https://pay.extcharge.com/dashboard?ref=llms): sign up, connect Stripe, register extensions, add plans
+- [Dashboard](https://pay.extcharge.com/dashboard?ref=llms): sign up, connect Stripe, register apps (extensions, web apps, games), add plans
 
 ## Guides
 
