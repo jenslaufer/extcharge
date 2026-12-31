@@ -174,13 +174,26 @@ Then repeat the plan back in a short list and ask for confirmation before editin
 
 ## Phase 3 — Onboarding checklist for the developer
 
-Write this checklist with the exact values from Phase 2 and ask the developer to do it now (the code needs the extension ID from step 3):
+Write this checklist with the finished link and ask the developer to do it now (the code needs the extension ID from step 4):
 
 1. Open https://pay.extcharge.com/dashboard?ref=ai-setup, create an account and confirm the email address.
 2. Connect Stripe (sign in to an existing Stripe account or create one).
-3. Register the extension under &quot;Register app&quot;. Copy the &quot;App ID&quot; it shows (looks like `my-extension-3fa9c1`); that is the extension ID.
-4. Add each plan with exactly these values — plan name, price, currency, billing (monthly, quarterly, yearly or one-time): &lt;list them&gt;. The plan name must match the code exactly.
-5. Paste the extension ID here.
+3. In the same browser, open this link: &lt;the link&gt;. It shows the extension and every plan filled in. Check each price, then confirm. Nothing is created before that. Do not change a plan name: it must match the code exactly.
+4. The page then shows the &quot;App ID&quot; (looks like `my-extension-3fa9c1`); that is the extension ID. Paste the sentence it offers here.
+
+Build the link from the Phase 2 answers:
+
+- Format: `https://pay.extcharge.com/dashboard/setup?name=&lt;app name&gt;&amp;plan=&lt;plan name&gt;:&lt;price&gt;:&lt;currency&gt;:&lt;billing&gt;`, with one `plan=` per plan.
+- Price: digits with a dot, like `4.99`. Currency: `usd`, `eur`, `gbp`, `chf`, `cad` or `aud`. Billing: `month`, `quarter`, `year` or `once` (one-time).
+- App name up to 80 characters, plan name up to 40, at most 20 plans, each plan name once.
+- URL-encode every value. Print the link in one piece, without line breaks.
+- Example: `https://pay.extcharge.com/dashboard/setup?name=Tab%20Tidy&amp;plan=pro-monthly:4.99:usd:month&amp;plan=lifetime:49:usd:once`
+
+If the link does not work, or the developer prefers to do step 3 by hand, on the dashboard:
+
+1. Register the extension under &quot;Register app&quot;. Copy the &quot;App ID&quot; it shows.
+2. Add each plan with exactly these values — plan name, price, currency, billing (monthly, quarterly, yearly or one-time): &lt;list them&gt;. The plan name must match the code exactly.
+3. Paste the extension ID here.
 
 While waiting, you may continue with Phase 4 using the placeholder `&quot;YOUR-EXTENSION-ID&quot;` and replace it once you have the ID.
 
