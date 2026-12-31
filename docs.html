@@ -118,6 +118,7 @@
         <a href="#migrating">Migrating from ExtPay.js</a>
         <a href="#web-apps">Web apps and games</a>
         <a href="#api">API reference</a>
+        <a href="#setup-api">Setup API</a>
         <a href="#help">Help</a>
       </nav>
     </aside>
@@ -426,6 +427,88 @@ restoreLink.onclick = () =&gt; extcharge.openLoginPage(); <span class="c">// oth
             </tbody>
           </table>
         </div>
+      </section>
+
+      <!-- 14b -->
+      <section id="setup-api" class="mt-16">
+        <h2 class="text-xl font-semibold tracking-tight">Setup API</h2>
+        <p class="mt-4">Let a script or coding agent create your apps and plans over HTTPS, under the same rules as the dashboard forms. The full description for tools is <a href="https://pay.extcharge.com/api/v1/openapi.json">openapi.json</a>.</p>
+
+        <h3 class="mt-8 font-semibold">Create a key</h3>
+        <ol class="mt-4 list-decimal pl-5 space-y-2">
+          <li>In the <a href="https://pay.extcharge.com/dashboard">dashboard</a>, connect Stripe once. Plans need it.</li>
+          <li>Under <strong>Security</strong>, open <strong>API keys</strong>. Choose the scopes and when the key expires, after 365 days at most.</li>
+          <li>Copy the key; it is shown once. Give it to your script as an environment variable, not in your code.</li>
+        </ol>
+        <p class="mt-4">Choose only the scopes the task needs. None includes another:</p>
+        <div class="overflow-x-auto">
+          <table>
+            <thead><tr><th>Scope</th><th>Allows</th></tr></thead>
+            <tbody>
+              <tr><td><code>apps:read</code></td><td>Read your apps, their settings and active plans.</td></tr>
+              <tr><td><code>apps:create</code></td><td>Create apps, and plans in your apps.</td></tr>
+              <tr><td><code>apps:update</code></td><td>Change the return URL and the texts of an existing app.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="mt-8 font-semibold">Routes</h3>
+        <p class="mt-4">The examples use these variables:</p>
+<pre><code>API=https://pay.extcharge.com/api/v1
+AUTH="Authorization: Bearer $EXTCHARGE_API_KEY"
+JSON="Content-Type: application/json"</code></pre>
+
+        <p class="mt-6"><code>POST /api/v1/apps</code> creates an app. <code>name</code> has 1 to 80 characters. Optional: <code>return_url</code> (web apps), <code>consent</code> (what buyers must agree to in Checkout) and <code>confirmation</code> (text of the confirmation email).</p>
+<pre><code>curl "$API/apps" -H "$AUTH" -H "$JSON" \
+  -d '{"name": "My Game", "return_url": "https://game.example/"}'</code></pre>
+
+        <p class="mt-6"><code>POST /api/v1/apps/{id}/plans</code> creates a plan and its Stripe price. <code>name</code> has 1 to 40 characters and is the nickname your code uses. <code>price</code> is a string, <code>currency</code> is <code>usd</code>, <code>eur</code>, <code>gbp</code>, <code>chf</code>, <code>cad</code> or <code>aud</code>, <code>interval</code> is <code>once</code>, <code>month</code>, <code>quarter</code> or <code>year</code>.</p>
+<pre><code>curl "$API/apps/my-game-1a2b3c/plans" -H "$AUTH" -H "$JSON" \
+  -d '{"name": "full-game", "price": "4.99", "currency": "eur", "interval": "once"}'</code></pre>
+
+        <p class="mt-6"><code>GET /api/v1/apps</code> lists your apps with settings and active plans.</p>
+<pre><code>curl "$API/apps" -H "$AUTH"</code></pre>
+
+        <p class="mt-6"><code>GET /api/v1/apps/{id}</code> reads one app.</p>
+<pre><code>curl "$API/apps/my-game-1a2b3c" -H "$AUTH"</code></pre>
+
+        <p class="mt-6"><code>PATCH /api/v1/apps/{id}</code> changes the settings you send: <code>return_url</code>, <code>consent</code>, <code>confirmation</code>. <code>null</code> clears one, and fields you leave out stay. When a value is replaced or cleared, you get an email.</p>
+<pre><code>curl -X PATCH "$API/apps/my-game-1a2b3c" -H "$AUTH" -H "$JSON" \
+  -d '{"consent": "I agree that delivery starts now."}'</code></pre>
+
+        <p class="mt-6">Repeating a request is safe. A new app or plan answers 201; the same request again answers 200 with the existing one. The same name with other values answers 409 and changes nothing. Plans cannot be changed or deleted through the API.</p>
+
+        <h3 class="mt-8 font-semibold">Errors</h3>
+        <p class="mt-4">Errors are JSON with a <code>code</code> and a <code>message</code> that names the field.</p>
+        <div class="overflow-x-auto">
+          <table>
+            <thead><tr><th>Status</th><th>Code</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td>400</td><td><code>invalid_request</code></td><td>A field is missing, unknown or has an invalid value.</td></tr>
+              <tr><td>401</td><td><code>invalid_key</code></td><td>The key is missing, expired, revoked or unknown.</td></tr>
+              <tr><td>403</td><td><code>missing_scope</code></td><td>The key lacks the scope for this route.</td></tr>
+              <tr><td>404</td><td><code>not_found</code></td><td>You have no app with this ID.</td></tr>
+              <tr><td>405</td><td><code>method_not_allowed</code></td><td>The route does not know this method.</td></tr>
+              <tr><td>409</td><td><code>app_exists</code></td><td>You have an app with this name and other settings, or several with this name. <code>app_ids</code> lists them.</td></tr>
+              <tr><td>409</td><td><code>plan_exists</code></td><td>The app has a plan with this name and other values.</td></tr>
+              <tr><td>409</td><td><code>stripe_not_connected</code></td><td>Connect Stripe on the dashboard first.</td></tr>
+              <tr><td>411, 413</td><td><code>length_required</code>, <code>body_too_large</code></td><td>Send a <code>Content-Length</code> and at most 1 MB.</td></tr>
+              <tr><td>429</td><td><code>rate_limited</code></td><td>More than 120 requests an hour for your account, or 300 from one IP address. Also if other plans of the same app are still being created: repeat the request.</td></tr>
+              <tr><td>500</td><td><code>internal_error</code></td><td>Something failed on our side. Repeat the same request.</td></tr>
+              <tr><td>503</td><td><code>key_check_failed</code></td><td>The key could not be checked. Try again later.</td></tr>
+              <tr><td>503</td><td><code>stripe_error</code></td><td>Stripe did not create the plan. Repeat the same request later.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="mt-8 font-semibold">If a key leaks</h3>
+        <p class="mt-4">Revoke it under <strong>API keys</strong>; it stops working on the next request. Until then, whoever has it can do this:</p>
+        <ul class="mt-4 list-disc pl-5 space-y-2">
+          <li>With <code>apps:create</code>: add apps, and add plans to your apps, even very cheap ones.</li>
+          <li>With <code>apps:update</code>: send your buyers to a foreign return URL and change your texts.</li>
+          <li>With <code>apps:read</code>: read your apps' settings and plans.</li>
+        </ul>
+        <p class="mt-4">No key can move money, refund, delete anything, change your Stripe account or read your buyers' data.</p>
       </section>
 
       <!-- 15 -->
