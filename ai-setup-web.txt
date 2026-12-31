@@ -48,9 +48,9 @@ Write this checklist with the finished link and ask the developer to do it now (
 2. Connect Stripe (sign in to an existing Stripe account or create one).
 3. In the same browser, open this link: <the link>. It shows the app, the return URL and every plan filled in. Check each price and the return URL, then confirm. Nothing is created before that. Do not change a plan name: it must match the code exactly.
 4. The page then shows the "App ID" (looks like `my-game-3fa9c1`). Paste the sentence it offers here.
-5. Only when selling to EU consumers: open the app's consent and confirmation email settings in the dashboard and fill in the fields shown there. The link does not carry them.
+5. Only when selling to EU consumers: open the app in the dashboard and fill in both fields under "Checkout texts". The link does not carry them.
 
-An app has one return URL. To test on localhost first, put the local URL in the link; the developer changes it to the production URL under "Web app" in the dashboard before going live.
+An app has one return URL. To test on localhost first, put the local URL in the link; the developer changes it to the production URL in the dashboard (the app's "Integration" tab, "Web app") before going live.
 
 Build the link from the Phase 2 answers:
 
@@ -63,7 +63,7 @@ Build the link from the Phase 2 answers:
 If the link does not work, or the developer prefers to do step 3 by hand, on the dashboard:
 
 1. Register the app under "Register app". Copy the "App ID" it shows.
-2. Under "Web app", enter the return URL: <the URL from Phase 2>.
+2. In the app's "Integration" tab, under "Web app", enter the return URL: <the URL from Phase 2>.
 3. Add one one-time plan per item with exactly these values — plan name, price, currency: <list them>. The plan name must match the code exactly.
 4. Paste the app ID here.
 
